@@ -17,3 +17,6 @@ PHP/config.php
 /admin-*.html
 /admin-*.css
 /admin-*.js
+
+# Photos added through the admin belong to the local database
+/media/uploads/

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>Log in | Pearlify admin</title>
+  <link rel="icon" href="../media/logo.png" type="image/png">
+  <link rel="stylesheet" href="../CSS/base.css">
+  <link rel="stylesheet" href="../CSS/admin.css">
+  <script src="../JS/app.js" defer></script>
+  <script src="../JS/admin-login.js" defer></script>
+</head>
+<body>
+  <main id="main" class="admin-sign-in">
+    <form class="card" id="sign-in" hidden>
+      <a class="brand" href="index.html"><img src="../media/logo.png" alt="" width="42" height="42">Pearlify</a>
+      <h1 id="title">Admin log in</h1>
+      <p class="intro" id="intro" hidden>No admin exists yet. The account you create here will manage the shop.</p>
+      <div class="field" id="name-field" hidden><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="100" disabled data-error="Enter your full name."></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="100" data-error="Enter a valid email, like juan@example.com."></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required data-error="Enter your password, at least 8 characters."></div>
+      <div data-form-error></div>
+      <button class="btn btn-block" type="submit">Log in</button>
+    </form>
+    <div id="load-error"></div>
+  </main>
+</body>
+</html>

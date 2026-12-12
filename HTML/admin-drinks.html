@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>Drinks | Pearlify admin</title>
+  <link rel="icon" href="../media/logo.png" type="image/png">
+  <link rel="stylesheet" href="../CSS/base.css">
+  <link rel="stylesheet" href="../CSS/admin.css">
+  <script src="../JS/app.js" defer></script>
+  <script src="../JS/admin.js" defer></script>
+  <script src="../JS/admin-drinks.js" defer></script>
+</head>
+<body>
+  <div class="admin">
+    <div id="sidebar"></div>
+    <main id="main" class="admin-main">
+      <div class="page-head">
+        <h1>Drinks</h1>
+        <button class="btn" type="button" id="add"><svg class="icon" aria-hidden="true"><use href="../media/icons.svg#plus"></use></svg>Add a drink</button>
+      </div>
+      <div id="drinks"></div>
+    </main>
+  </div>
+
+  <dialog id="drink-dialog" aria-labelledby="drink-title">
+    <form>
+      <h2 id="drink-title"></h2>
+      <input type="hidden" name="id">
+      <div class="field"><label for="drink-name">Name</label><input id="drink-name" name="name" required minlength="2" maxlength="60" data-error="Enter the name of the drink."></div>
+      <div class="two-up">
+        <div class="field"><label for="category">Series</label>
+          <select id="category" name="category">
+            <option value="classic">Classic</option>
+            <option value="premium">Premium</option>
+            <option value="oreo">Oreo</option>
+            <option value="fruity">Fruity</option>
+          </select>
+        </div>
+        <div class="field"><label for="price">Price in pesos</label><input id="price" name="price" type="number" inputmode="numeric" min="1" max="9999" step="1" required data-error="Enter a whole price from 1 to 9999 pesos."></div>
+      </div>
+      <div class="field"><label for="image">Photo</label><input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp" data-error="Add a photo of the drink."><p class="hint" id="image-hint"></p></div>
+      <label class="switch-field"><input type="checkbox" name="available" value="1">On the menu</label>
+      <div data-form-error></div>
+      <div class="dialog-actions">
+        <button class="btn btn-quiet" type="button" data-close>Close</button>
+        <button class="btn" type="submit">Save drink</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

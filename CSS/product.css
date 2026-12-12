@@ -5,7 +5,7 @@
 .product-stage { position: sticky; top: calc(var(--header) + 32px); }
 .product-stage .cup { display: grid; place-items: end center; padding: 40px 24px 0; background: var(--apricot); border-radius: var(--r-card) var(--r-card) 0 0; }
 .product-stage img { height: min(58vh, 500px); width: auto; margin-bottom: -8px; position: relative; }
-.product-stage .counter { height: 40px; background: var(--brown); border-top: 10px solid var(--brown-light); border-radius: 0 0 10px 10px; }
+.product-stage .counter { height: 40px; background: linear-gradient(var(--brown-light) 10px, var(--brown) 0); border-radius: 0 0 10px 10px; }
 
 .product h1 { font-size: clamp(2.25rem, 4.4vw, 3.25rem); }
 .product .base-price { margin: 8px 0 32px; font-size: 1.25rem; font-weight: 600; }

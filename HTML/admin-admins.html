@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>Admins | Pearlify admin</title>
+  <link rel="icon" href="../media/logo.png" type="image/png">
+  <link rel="stylesheet" href="../CSS/base.css">
+  <link rel="stylesheet" href="../CSS/admin.css">
+  <script src="../JS/app.js" defer></script>
+  <script src="../JS/admin.js" defer></script>
+  <script src="../JS/admin-admins.js" defer></script>
+</head>
+<body>
+  <div class="admin">
+    <div id="sidebar"></div>
+    <main id="main" class="admin-main">
+      <div class="page-head">
+        <h1>Admins</h1>
+        <button class="btn" type="button" id="add"><svg class="icon" aria-hidden="true"><use href="../media/icons.svg#plus"></use></svg>Add an admin</button>
+      </div>
+      <div id="admins"></div>
+    </main>
+  </div>
+
+  <dialog id="admin-dialog" aria-labelledby="admin-title">
+    <form>
+      <h2 id="admin-title">Add an admin</h2>
+      <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="off" required minlength="2" maxlength="100" data-error="Enter their full name."></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="off" required maxlength="100" data-error="Enter a valid email, like juan@example.com."></div>
+      <div class="field"><label for="password">Temporary password</label><input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-error="Use at least 8 characters."><p class="hint">At least 8 characters. Give it to them in person.</p></div>
+      <div data-form-error></div>
+      <div class="dialog-actions">
+        <button class="btn btn-quiet" type="button" data-close>Close</button>
+        <button class="btn" type="submit">Add admin</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
