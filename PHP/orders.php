@@ -9,6 +9,7 @@ if (!is_post()) {
     }
     $code = $_GET['code'] ?? '';
     $found = is_string($code) ? load_orders('o.order_code = ?', [$code]) : [];
+    unset($found[0]['cancelNotes']); // written for staff only
     $found ? reply(200, ['order' => $found[0]]) : fail(404, 'We could not find that order. Check the order number.');
 }
 

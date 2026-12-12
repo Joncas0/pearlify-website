@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Account | Pearlify</title>
+  <link rel="icon" href="../media/logo.png" type="image/png">
+  <link rel="preload" href="../media/fonts/lilita-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../CSS/base.css">
+  <link rel="stylesheet" href="../CSS/account.css">
+  <script src="../JS/app.js" defer></script>
+  <script src="../JS/account.js" defer></script>
+</head>
+<body>
+  <div id="header"></div>
+
+  <main id="main" class="account-page">
+    <div id="account" class="wrap page" hidden></div>
+
+    <div id="guest" class="sign-in" hidden>
+      <div class="sign-in-photo"><img src="../media/story.webp" alt="" width="1000" height="1000"></div>
+      <div class="sign-in-form">
+        <div class="switch" role="group" aria-label="Log in or sign up">
+          <button type="button" data-show="login">Log in</button>
+          <button type="button" data-show="join">Sign up</button>
+        </div>
+
+        <form id="login">
+          <h1>Log in</h1>
+          <div class="field"><label for="login-email">Email</label><input id="login-email" name="email" type="email" autocomplete="email" required data-error="Enter the email you signed up with."></div>
+          <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required data-error="Enter your password."></div>
+          <div data-form-error></div>
+          <button class="btn btn-block" type="submit">Log in</button>
+        </form>
+
+        <form id="join" hidden>
+          <h1>Sign up</h1>
+          <p class="muted intro">Every ₱100 spent is 1 point. 10 points is a free drink.</p>
+          <div class="two-up">
+            <div class="field"><label for="fname">First name</label><input id="fname" name="fname" autocomplete="given-name" required maxlength="50" data-error="Enter your first name."></div>
+            <div class="field"><label for="lname">Last name</label><input id="lname" name="lname" autocomplete="family-name" required maxlength="50" data-error="Enter your last name."></div>
+          </div>
+          <div class="field"><label for="join-email">Email</label><input id="join-email" name="email" type="email" autocomplete="email" required maxlength="100" data-error="Enter a valid email, like juan@example.com."></div>
+          <div class="field"><label for="join-contact">Mobile number</label><input id="join-contact" name="contact" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="09XX XXX XXXX" required pattern="09[0-9 \-]{9,13}" data-error="Enter an 11-digit mobile number that starts with 09."></div>
+          <div class="field"><label for="join-password">Password</label><input id="join-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-error="Use at least 8 characters."><p class="hint">At least 8 characters</p></div>
+          <div data-form-error></div>
+          <button class="btn btn-block" type="submit">Create account</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+</body>
+</html>

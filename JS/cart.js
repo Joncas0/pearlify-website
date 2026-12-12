@@ -1,167 +1,63 @@
-// cart.js
+const cartEl = $('#cart');
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadCart();
-});
+const cartItem = (line, index, limits, full) => html`
+  <li class="cart-item ${!line.drink && 'sold-out'}" data-index="${index}">
+    ${line.drink ? html`<img src="../${line.drink.image}" alt="">` : html`<span></span>`}
+    <div>
+      <h2>${line.drink ? html`<a href="product.html?id=${line.id}">${line.drink.name}</a>` : line.name ?? 'This drink'}</h2>
+      <p class="options">${line.drink ? itemOptions(line) : 'No longer available. Remove it to continue.'}</p>
+    </div>
+    <p class="line-total num">${line.drink && peso(line.total)}</p>
+    <div class="controls">
+      ${line.drink ? html`
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="One less" ${line.qty <= 1 && new Safe('disabled')}>${icon('minus')}</button>
+          <output aria-label="Quantity">${line.qty}</output>
+          <button type="button" data-step="1" aria-label="One more" ${(line.qty >= limits.perItem || full) && new Safe('disabled')}>${icon('plus')}</button>
+        </div>` : html`<span></span>`}
+      <button class="btn-text" type="button" data-remove>${icon('trash')}Remove</button>
+    </div>
+  </li>`;
 
-const MAX_QUANTITY_PER_PRODUCT = 10;
-const MAX_TOTAL_ITEMS = 20;
-
-function loadCart() {
-  const cart = JSON.parse(localStorage.getItem("cart")) || [];
-  const cartItems = document.getElementById("cart-items");
-  const emptyCart = document.getElementById("empty-cart");
-  const cartTotal = document.getElementById("cart-total");
-
-  if (!cartItems || !cartTotal) {
-    console.error("Missing cart elements in HTML!");
+function render(menu) {
+  const lines = cartLines(menu);
+  if (!lines.length) {
+    showState(cartEl, 'Your cart is empty', 'Pick a drink and choose its size, sweetness and add-ons.', html`<a class="btn" href="menu.html">See the menu</a>`);
     return;
   }
-
-  if (cart.length === 0) {
-    cartItems.innerHTML = "";
-    emptyCart.style.display = "block";
-    cartTotal.textContent = "₱0";
-    return;
-  }
-
-  emptyCart.style.display = "none";
-  cartItems.innerHTML = "";
-
-  let total = 0;
-  let totalItems = 0;
-
-  cart.forEach((item, index) => {
-    const quantity = item.qty || item.quantity || 1;
-    const price = item.totalPrice || item.price || item.basePrice || 0;
-    const itemTotal = price * quantity;
-    total += itemTotal;
-    totalItems += quantity;
-
-    const cartItem = document.createElement("div");
-    cartItem.classList.add("cart-item");
-
-    // Check if this product is at max quantity
-    const isMaxQuantity = quantity >= MAX_QUANTITY_PER_PRODUCT;
-    
-    cartItem.innerHTML = `
-      <img src="${item.image}" alt="${item.name}">
-      <div class="cart-info">
-        <h3>${item.name}</h3>
-        <p><strong>Size:</strong> ${item.size || "N/A"}</p>
-        <p><strong>Sweetness:</strong> ${item.sugar || "N/A"}</p>
-        <p><strong>Add-ons:</strong> ${item.addons?.length ? item.addons.join(", ") : "None"}</p>
-        ${isMaxQuantity ? '<p class="quantity-warning">Maximum quantity (10) reached for this product</p>' : ''}
+  const { limits } = menu;
+  const count = lines.reduce((sum, l) => sum + l.qty, 0);
+  const total = lines.reduce((sum, l) => sum + l.total, 0);
+  const problem = lines.some((l) => !l.drink) ? 'Remove the drink that is no longer available.'
+    : count > limits.perOrder ? `One order can have up to ${limits.perOrder} drinks. Remove ${count - limits.perOrder} to continue.` : '';
+  cartEl.innerHTML = html`
+    <section class="card" aria-label="Drinks in your cart">
+      <ul class="cart-list">${lines.map((line, i) => cartItem(line, i, limits, count >= limits.perOrder))}</ul>
+    </section>
+    <section class="card summary" aria-label="Total">
+      <div class="totals">
+        <div class="grand"><span>Total for ${plural(count, 'drink')}</span><span class="num">${peso(total)}</span></div>
       </div>
-      <div class="cart-actions">
-        <p>₱${itemTotal.toLocaleString()}</p>
-        <div class="quantity-controls">
-          <button class="qty-btn" onclick="decreaseQuantity(${index})">-</button>
-          <span class="quantity ${isMaxQuantity ? 'max-quantity' : ''}">${quantity}</span>
-          <button class="qty-btn ${isMaxQuantity ? 'disabled-btn' : ''}" 
-                  onclick="increaseQuantity(${index})" 
-                  ${isMaxQuantity ? 'disabled' : ''}>+</button>
-        </div>
-        <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
-      </div>
-    `;
-    cartItems.appendChild(cartItem);
+      ${problem ? html`<p class="notice" role="alert">${icon('alert')}<span>${problem}</span></p>` : html`<a class="btn btn-block" href="checkout.html">Check out</a>`}
+      <a class="btn-text" href="menu.html">Add more drinks</a>
+    </section>`;
+}
+
+loadMenu().then((menu) => {
+  render(menu);
+  cartEl.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-step], [data-remove]');
+    if (!button) return;
+    const index = Number(button.closest('[data-index]').dataset.index);
+    const items = readCart();
+    if ('remove' in button.dataset) items.splice(index, 1);
+    else items[index].qty += Number(button.dataset.step);
+    writeCart(items);
+    render(menu);
+    // Redrawing drops keyboard focus, so put it back on the same control
+    const row = $(`[data-index="${index}"]`, cartEl);
+    const again = row && ('remove' in button.dataset ? $('[data-remove]', row) : $(`[data-step="${button.dataset.step}"]:not(:disabled)`, row) ?? $('[data-step]:not(:disabled)', row));
+    again?.focus({ focusVisible: button.matches(':focus-visible') });
   });
-
-  cartTotal.textContent = `₱${total.toLocaleString()}`;
-  updateCartCount();
-
-  // Check total items limit and show warning
-  const totalItemsWarning = document.getElementById('total-items-warning');
-  if (totalItems > MAX_TOTAL_ITEMS) {
-    if (!totalItemsWarning) {
-      const warning = document.createElement('div');
-      warning.id = 'total-items-warning';
-      warning.className = 'total-warning';
-      warning.innerHTML = `⚠️ Maximum order limit reached! You can only order ${MAX_TOTAL_ITEMS} items total. Please reduce your quantity.`;
-      cartItems.parentNode.insertBefore(warning, cartItems);
-    }
-  } else if (totalItemsWarning) {
-    totalItemsWarning.remove();
-  }
-
-  // Update checkout button state
-  const checkoutBtn = document.getElementById("checkout-btn");
-  if (checkoutBtn) {
-    if (totalItems > MAX_TOTAL_ITEMS) {
-      checkoutBtn.disabled = true;
-      checkoutBtn.style.opacity = '0.6';
-      checkoutBtn.style.cursor = 'not-allowed';
-    } else {
-      checkoutBtn.disabled = false;
-      checkoutBtn.style.opacity = '1';
-      checkoutBtn.style.cursor = 'pointer';
-    }
-  }
-}
-
-function increaseQuantity(index) {
-  const cart = JSON.parse(localStorage.getItem("cart")) || [];
-  if (cart[index]) {
-    const currentQuantity = cart[index].qty || 1;
-    
-    // Check individual product limit
-    if (currentQuantity >= MAX_QUANTITY_PER_PRODUCT) {
-      return; // Don't increase beyond limit
-    }
-
-    // Check total items limit
-    const totalItems = cart.reduce((total, item) => total + (item.qty || 1), 0);
-    if (totalItems >= MAX_TOTAL_ITEMS) {
-      return; // Don't increase beyond total limit
-    }
-
-    cart[index].qty = currentQuantity + 1;
-    localStorage.setItem("cart", JSON.stringify(cart));
-    loadCart();
-  }
-}
-
-function decreaseQuantity(index) {
-  const cart = JSON.parse(localStorage.getItem("cart")) || [];
-  if (cart[index] && cart[index].qty > 1) {
-    cart[index].qty = cart[index].qty - 1;
-    localStorage.setItem("cart", JSON.stringify(cart));
-    loadCart();
-  }
-}
-
-function removeItem(index) {
-  const cart = JSON.parse(localStorage.getItem("cart")) || [];
-  cart.splice(index, 1);
-  localStorage.setItem("cart", JSON.stringify(cart));
-  loadCart();
-}
-
-function updateCartCount() {
-  const cart = JSON.parse(localStorage.getItem("cart")) || [];
-  const count = document.getElementById("cart-count");
-  if (count) count.textContent = cart.length;
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const checkoutBtn = document.getElementById("checkout-btn");
-  if (checkoutBtn) {
-    checkoutBtn.addEventListener("click", () => {
-      const cart = JSON.parse(localStorage.getItem("cart")) || [];
-      if (cart.length === 0) {
-        alert("Your cart is empty!");
-        return;
-      }
-
-      // Check total items before checkout
-      const totalItems = cart.reduce((total, item) => total + (item.qty || 1), 0);
-      if (totalItems > MAX_TOTAL_ITEMS) {
-        alert(`Order limit exceeded! You can only order ${MAX_TOTAL_ITEMS} items total. Please reduce your quantity.`);
-        return;
-      }
-
-      window.location.href = "../HTML/checkout.html";
-    });
-  }
-});
+  addEventListener('storage', () => render(menu)); // changed in another tab
+}).catch((err) => showLoadError(cartEl, err));
