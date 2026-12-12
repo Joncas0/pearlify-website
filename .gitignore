@@ -1,0 +1,19 @@
+# Local settings and secrets
+PHP/config.php
+.claude/settings.local.json
+.impeccable/config.local.json
+
+# Personal photos and unrelated files, kept on this PC only
+/12.png
+/13.png
+/14.png
+/photo_*.jpg
+/unnamed*.jpg
+/93c1086b-*.jpg
+/*.mp4
+/LAB 6 PROBLEM *.py
+
+# Old copies of files that live in HTML/, CSS/ and JS/
+/admin-*.html
+/admin-*.css
+/admin-*.js

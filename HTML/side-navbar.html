@@ -1,0 +1,56 @@
+<!-- side-navbar.html -->
+<nav class="side-navbar">
+
+    @import url('side-navbar.css');
+    
+  <!-- Logo -->
+  <div class="nav-logo">
+    <h2>Pearlify</h2>
+    <p>Admin Dashboard</p>
+  </div>
+
+  <!-- Navigation Links -->
+  <div class="nav-links">
+    <a href="admin-dashboard.html" class="nav-link active">
+      <i>📊</i>
+      <span>Dashboard</span>
+    </a>
+    
+    <a href="orders.html" class="nav-link">
+      <i>📦</i>
+      <span>Orders</span>
+    </a>
+    
+    <a href="menu-management.html" class="nav-link">
+      <i>🧋</i>
+      <span>Menu Management</span>
+    </a>
+    
+    <a href="inventory.html" class="nav-link">
+      <i>📦</i>
+      <span>Inventory</span>
+    </a>
+    
+    <a href="reports.html" class="nav-link">
+      <i>📈</i>
+      <span>Reports</span>
+    </a>
+    
+    <a href="settings.html" class="nav-link">
+      <i>⚙️</i>
+      <span>Settings</span>
+    </a>
+  </div>
+
+  <!-- User Section -->
+  <div class="nav-user" style="margin-top: auto; padding: 20px; border-top: 1px solid var(--border);">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="width: 40px; height: 40px; background: var(--accent-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent);">👤</div>
+      <div>
+        <div style="font-weight: 600; font-size: 14px;">Admin User</div>
+        <div style="font-size: 12px; color: var(--muted);">admin@pearlify.com</div>
+      </div>
+    </div>
+    <a href="logout.html" style="display: block; margin-top: 10px; padding: 8px; text-align: center; background: var(--bg); border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 12px;">Logout</a>
+  </div>
+</nav>

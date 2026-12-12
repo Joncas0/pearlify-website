@@ -1,0 +1,260 @@
+/* ====== CSS VARIABLES (CUSTOM PROPERTIES) ====== */
+:root {
+  --orange: #FF783E;
+  --black: #000;
+  --white: #FFFFFF;
+  --footer-bg: #6F2C00;
+  --footer-accent: #FF7C3B;
+  --footer-text: #DBDBDB;
+  --orange1: #FFEACF;
+}
+
+/* ====== RESET & BASE STYLES ====== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Onest', sans-serif;
+  background: var(--orange1);
+  color: var(--black);
+  line-height: 1.6;
+}
+
+/* ====== ABOUT SECTION STYLES ====== */
+.about-section {
+  background-color: var(--orange1);
+  padding: 120px 20px 60px; /* Top padding accounts for fixed header */
+  text-align: center;
+  max-width: 1200px;
+  margin: 0 auto 40px;
+}
+
+.about-section h1 {
+  font-family: 'Lilita One', cursive;
+  color: var(--orange);
+  font-size: 42px;
+  margin-bottom: 40px;
+}
+
+/* About content layout - image and text side by side */
+.about-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: nowrap; /* Row layout on desktop */
+}
+
+/* About section image */
+.about-content img {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 0 0 auto;
+}
+
+/* About text container */
+.about-text {
+  max-width: 600px;
+  text-align: justify;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-text h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: var(--orange);
+  font-family: 'Onest', sans-serif;
+}
+
+.about-text p {
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+/* ====== CONTACT SECTION STYLES ====== */
+.contact-section {
+  background-color: var(--orange1);
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.contact-section h1 {
+  color: var(--orange);
+  font-family: 'Lilita One', cursive;
+  font-size: 42px;
+  margin-bottom: 50px;
+}
+
+/* Contact content layout - image and info side by side */
+.contact-content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 50px;
+  max-width: 1200px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+
+/* Contact store image */
+.contact-image {
+  width: 624px;
+  height: 462px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* Contact information container */
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 25px;
+  text-align: left;
+  max-width: 500px;
+}
+
+/* Individual contact info items */
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+/* Contact icons */
+.info-item i {
+  font-size: 28px;
+  color: var(--orange);
+  margin-top: 4px;
+}
+
+/* Contact info text styling */
+.info-text h3 {
+  color: var(--orange);
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.info-text p {
+  font-size: 18px;
+  color: var(--black);
+  line-height: 1.5;
+}
+
+/* ====== SOCIAL MEDIA STYLES ====== */
+.social-icons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.social-icons img {
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.social-icons img:hover {
+  transform: scale(1.1);
+}
+
+/* ====== RESPONSIVE DESIGN ====== */
+/* For tablets and smaller desktops (max-width: 1100px) */
+@media screen and (max-width: 1100px) {
+  /* About section responsive */
+  .about-content {
+    flex-wrap: wrap; /* Stack vertically on smaller screens */
+    justify-content: center;
+  }
+  
+  .about-text {
+    text-align: center; /* Center text on smaller screens */
+    margin-top: 30px;
+  }
+  
+  /* Contact section responsive */
+  .contact-content {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .contact-info {
+    text-align: center;
+    align-items: center;
+  }
+  
+  .info-item {
+    justify-content: center;
+  }
+}
+
+/* For mobile devices (max-width: 768px) */
+@media screen and (max-width: 768px) {
+  /* Adjust font sizes for mobile */
+  .about-section h1,
+  .contact-section h1 {
+    font-size: 36px;
+  }
+  
+  .about-text h2 {
+    font-size: 24px;
+  }
+  
+  .about-text p,
+  .info-text p {
+    font-size: 16px;
+  }
+  
+  /* Adjust contact image for mobile */
+  .contact-image {
+    width: 100%;
+    height: auto;
+    max-height: 300px;
+  }
+  
+  /* Adjust spacing for mobile */
+  .about-section {
+    padding: 100px 15px 40px;
+  }
+  
+  .contact-section {
+    padding: 60px 15px;
+  }
+  
+  /* Reduce gaps for mobile */
+  .about-content {
+    gap: 20px;
+  }
+  
+  .contact-content {
+    gap: 30px;
+  }
+}
+
+/* For very small mobile devices (max-width: 480px) */
+@media screen and (max-width: 480px) {
+  .about-section h1,
+  .contact-section h1 {
+    font-size: 30px;
+  }
+  
+  .social-icons {
+    gap: 15px;
+  }
+  
+  .social-icons img {
+    width: 30px;
+    height: 30px;
+  }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Pearlify</title>
+
+  <!-- ✅ SIDEBAR CSS -->
+  <link rel="stylesheet" href="../CSS/admin-sidebar.css">
+
+  <!-- ✅ DASHBOARD CSS (ITO ANG KULANG MO) -->
+  <link rel="stylesheet" href="../CSS/admin-dashboard.css">
+</head>
+
+<body>
+  <div id="sidebar"></div>
+
+  <main class="admin-dashboard">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+      <h1>Business Dashboard</h1>
+      <div class="date-filter">
+        <select id="time-period">
+          <option value="today">Today</option>
+          <option value="week">This Week</option>
+          <option value="month">This Month</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div class="metrics-grid">
+      <!-- Total Revenue -->
+      <div class="metric-card">
+        <div class="metric-icon">💰</div>
+        <div class="metric-info">
+          <h3>Total Revenue</h3>
+          <div class="metric-value">₱0</div>
+          <div class="metric-trend">No data yet</div>
+        </div>
+      </div>
+
+      <!-- Total Orders -->
+      <div class="metric-card">
+        <div class="metric-icon">📦</div>
+        <div class="metric-info">
+          <h3>Total Orders</h3>
+          <div class="metric-value">0</div>
+          <div class="metric-trend">No data yet</div>
+        </div>
+      </div>
+
+      <!-- Average Order Value -->
+      <div class="metric-card">
+        <div class="metric-icon">📊</div>
+        <div class="metric-info">
+          <h3>Avg Order Value</h3>
+          <div class="metric-value">₱0</div>
+          <div class="metric-trend">No data yet</div>
+        </div>
+      </div>
+
+      <!-- Peak Hour -->
+      <div class="metric-card">
+        <div class="metric-icon">⏰</div>
+        <div class="metric-info">
+          <h3>Peak Hour</h3>
+          <div class="metric-value">--:--</div>
+          <div class="metric-trend">No data yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-grid">
+      <!-- Revenue Trend -->
+      <div class="chart-card">
+        <h3>Revenue Trend</h3>
+        <div class="revenue-chart-container">
+          <div class="chart-with-axes">
+            <div class="y-axis-labels">
+              <span>₱2000</span>
+              <span>₱1500</span>
+              <span>₱1000</span>
+              <span>₱500</span>
+              <span>₱0</span>
+            </div>
+            
+            <div class="chart-area">
+              <div class="chart-bars-container">
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+              </div>
+              
+              <div class="x-axis-labels">
+                <span class="x-label">Mon</span>
+                <span class="x-label">Tue</span>
+                <span class="x-label">Wed</span>
+                <span class="x-label">Thu</span>
+                <span class="x-label">Fri</span>
+                <span class="x-label">Sat</span>
+                <span class="x-label">Sun</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Sales by Hour -->
+      <div class="chart-card">
+        <h3>Today's Sales by Hour</h3>
+        <div class="hourly-sales-container">
+          <div class="chart-with-axes">
+            <div class="y-axis-labels">
+              <span>20</span>
+              <span>15</span>
+              <span>10</span>
+              <span>5</span>
+              <span>0</span>
+            </div>
+            
+            <div class="chart-area">
+              <div class="chart-bars-container">
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar" style="height: 0%"></div>
+                </div>
+              </div>
+              
+              <div class="x-axis-labels">
+                <span class="x-label">9AM</span>
+                <span class="x-label">12PM</span>
+                <span class="x-label">3PM</span>
+                <span class="x-label">6PM</span>
+                <span class="x-label">9PM</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flavors & Categories Section -->
+    <div class="flavors-categories-grid">
+      <!-- Top Selling Flavors -->
+      <div class="chart-card">
+        <h3>Top Selling Flavors</h3>
+        <div class="flavors-chart-container">
+          <div class="flavors-chart">
+            <!-- Flavors will be loaded by JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders by Category -->
+      <div class="chart-card">
+        <h3>Orders by Category</h3>
+        <div class="categories-container">
+          <div class="pie-chart-container">
+            <div class="pie-chart-visual">
+              <div class="pie-center"></div>
+            </div>
+            <div class="pie-legend">
+              <!-- Categories will be loaded by JavaScript -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts Section -->
+    <div class="chart-card">
+      <h3>Business Alerts</h3>
+      <div class="alert-list">
+        <!-- Alerts will be loaded by JavaScript -->
+      </div>
+    </div>
+  </main>
+
+  <script src="../JS/admin-dashboard.js"></script>
+  <script src="../JS/admin-sidebar.js"></script>
+</body>
+</html> 
