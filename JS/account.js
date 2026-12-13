@@ -10,7 +10,7 @@ function showForm(name) {
 }
 
 function showAccount(customer, orders) {
-  const left = 10 - customer.points;
+  const left = customer.freeDrinkPoints - customer.points;
   accountEl.hidden = false;
   accountEl.innerHTML = html`
     <h1>Hi, ${customer.fname}</h1>
@@ -18,11 +18,34 @@ function showAccount(customer, orders) {
       <div>
         <section class="stamp-card" aria-label="Loyalty points">
           <p class="brand">Pearlify</p>
-          ${pearls(customer.points, 10)}
+          ${pearls(customer.points, customer.freeDrinkPoints)}
           <p><b>${plural(customer.points, 'point')}</b></p>
           <p>${left > 0 ? `${left} more for a free drink. You earn 1 point for every ₱100 once an order is delivered.` : 'You can get a free drink. Choose it at checkout.'}</p>
         </section>
-        <p class="account-actions"><button class="btn-text" type="button" id="logout">${icon('logout')}Log out</button></p>
+        <div class="account-actions">
+          <details><summary>Edit my details</summary>
+            <form id="details">
+              <div class="two-up">
+                <div class="field"><label for="my-fname">First name</label><input id="my-fname" name="fname" autocomplete="given-name" required maxlength="50" value="${customer.fname}" data-error="Enter your first name."></div>
+                <div class="field"><label for="my-lname">Last name</label><input id="my-lname" name="lname" autocomplete="family-name" required maxlength="50" value="${customer.lname}" data-error="Enter your last name."></div>
+              </div>
+              <div class="field"><label for="my-contact">Mobile number</label><input id="my-contact" name="contact" type="tel" inputmode="numeric" autocomplete="tel-national" required pattern="09[0-9 \\-]{9,13}" value="${customer.contact}" data-error="Enter an 11-digit mobile number that starts with 09."></div>
+              <div data-form-error></div>
+              <button class="btn" type="submit">Save details</button>
+            </form>
+          </details>
+          <details><summary>Change my password</summary>
+            <form id="password">
+              <input type="email" autocomplete="username" value="${customer.email}" hidden>
+              <div class="field"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required data-error="Enter your current password."></div>
+              <div class="field"><label for="new-password">New password</label><input id="new-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-error="Use at least 8 characters."></div>
+              <div data-form-error></div>
+              <button class="btn" type="submit">Change password</button>
+            </form>
+          </details>
+          <p id="saved" role="status"></p>
+          <button class="btn-text" type="button" id="logout">${icon('logout')}Log out</button>
+        </div>
       </div>
       <section class="history">
         <h2>Your orders</h2>
@@ -33,8 +56,19 @@ function showAccount(customer, orders) {
           </a></li>`)}</ul>` : html`<p>No orders yet. Your first one will show up here.</p><p style="margin-top: 20px"><a class="btn" href="menu.html">See the menu</a></p>`}
       </section>
     </div>`;
+  onSubmit($('#details'), async (values) => {
+    await api('auth.php?action=details', values);
+    location.reload();
+  });
+  onSubmit($('#password'), async (values) => {
+    await api('auth.php?action=password', values);
+    $('#password').reset();
+    $('#password').closest('details').open = false;
+    $('#saved').textContent = 'Your password was changed.';
+  });
   $('#logout').addEventListener('click', async () => {
     await api('auth.php?action=logout', {});
+    localStorage.removeItem('lastOrderId'); // the next person on this device should not see the address
     location.reload();
   });
 }

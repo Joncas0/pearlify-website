@@ -120,6 +120,43 @@ assert.equal((await edit({ price: '150' })).status, 200);
 assert.equal((await order(guest)).field, 'total', 'an old price is never charged silently');
 assert.equal((await edit({})).status, 200);
 
+// A receipt keeps the name the drink had when it was sold
+const renamed = (await order(guest)).id;
+assert.equal((await edit({ name: 'Ube Milk Tea' })).status, 200);
+assert.equal((await guest(`orders.php?code=${renamed}`)).order.items[0].name, 'Pearly Milk Tea');
+assert.equal((await edit({})).status, 200);
+
+// Best sellers are counted from real orders, and never include a hidden drink
+assert.equal((await guest('menu.php')).best[0], 'pearly-milk-tea');
+for (let n = 0; n < 2; n++) assert.equal((await order(guest, { items: [{ ...pearly, id: 'mango-green-tea', qty: 10 }], total: 1150 })).status, 201);
+assert.deepEqual((await guest('menu.php')).best.slice(0, 2), ['mango-green-tea', 'pearly-milk-tea']);
+assert.equal((await edit({ available: '0' })).status, 200);
+assert.ok(!(await guest('menu.php')).best.includes('pearly-milk-tea'));
+assert.equal((await guest('menu.php')).best.length, 4);
+assert.equal((await edit({})).status, 200);
+
+// The dashboard warns about every new order, whatever period it shows
+const waiting = (await admin('admin.php?action=orders&period=all')).orders.filter((o) => o.status === 'order_received').length;
+assert.ok(waiting > 0);
+assert.equal((await admin('admin.php?action=orders&period=today')).waiting, waiting);
+
+// Account details and passwords
+assert.equal((await guest('auth.php?action=details', { fname: 'X', lname: 'Y', contact: '09170000000' })).status, 401);
+assert.equal((await customer('auth.php?action=details', { fname: 'Anna', lname: 'Cruz', contact: '123' })).field, 'contact');
+assert.equal((await customer('auth.php?action=details', { fname: 'Anna', lname: 'Cruz', contact: '0918 000 1111' })).status, 200);
+const profile = (await customer('auth.php')).customer;
+assert.deepEqual([profile.fname, profile.contact, profile.freeDrinkPoints], ['Anna', '09180001111', 10]);
+for (const [who, as, email, login] of [[customer, '', 'ana@example.com', 'login'], [admin, '&as=admin', 'boss@example.com', 'admin_login']]) {
+  const change = (data) => who(`auth.php?action=password${as}`, data);
+  assert.equal((await change({ current: 'wrong-one', password: 'brand-new-pass' })).field, 'current');
+  assert.equal((await change({ current: 'longenough', password: 'short' })).field, 'password');
+  assert.equal((await change({ current: 'longenough', password: 'brand-new-pass' })).status, 200);
+  assert.equal((await guest(`auth.php?action=${login}`, { email, password: 'longenough' })).status, 401, 'the old password stops working');
+  assert.equal((await visitor()(`auth.php?action=${login}`, { email, password: 'brand-new-pass' })).status, 200);
+}
+assert.equal((await guest('auth.php?action=password', { current: 'x', password: 'brand-new-pass' })).status, 401);
+assert.equal((await customer('auth.php?action=password&as=admin', { current: 'brand-new-pass', password: 'brand-new-pass' })).status, 401);
+
 // The first order can still go all the way
 await deliver(first.id);
 console.log('All API checks passed.');

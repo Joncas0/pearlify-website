@@ -54,7 +54,10 @@ switch ($action) {
         // The orders page also asks for unfinished orders from earlier days, so none is forgotten at midnight.
         $open = isset($_GET['open']) ? " OR o.status NOT IN ('delivered', 'cancelled')" : '';
         // shortcut: "all" returns every order in one reply, add paging past a few thousand orders.
-        reply(200, ['orders' => load_orders("(o.order_placed >= ?$open)", [$from])]);
+        reply(200, [
+            'orders' => load_orders("(o.order_placed >= ?$open)", [$from]),
+            'waiting' => q("SELECT COUNT(*) FROM customer_orders WHERE status = 'order_received'")->fetchColumn(),
+        ]);
 
     case 'POST advance':
         $o = lock_order();

@@ -7,6 +7,7 @@
 
 .best { padding-block: 88px 96px; text-align: center; }
 .best h2 { font-size: clamp(2.25rem, 5vw, 3.5rem); margin-bottom: 40px; }
+.best .shelf { min-height: 386px; } /* holds the space while the drinks load */
 .best .shelf-item img { height: 320px; }
 .best .shelf-label { min-height: 72px; align-content: center; font-size: 1.125rem; }
 .best > .btn { margin-top: 48px; }
@@ -30,6 +31,7 @@
 
 @media (max-width: 600px) {
   .best { padding-block: 56px 64px; }
+  .best .shelf { min-height: 592px; }
   .best .shelf-item img { height: 210px; }
   .best .shelf-label { font-size: 1rem; }
   .loyalty-text { padding-inline: 16px; }

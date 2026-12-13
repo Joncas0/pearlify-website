@@ -55,6 +55,7 @@ function render() {
   const count = (status) => orders.filter((o) => o.status === status).length;
   tabsEl.innerHTML = html`${Object.keys(STATUS).map((status) => html`
     <button type="button" data-tab="${status}" aria-pressed="${status === tab}">${STATUS[status]}<span class="count ${status === 'order_received' && count(status) > 0 && 'hot'}">${count(status)}</span></button>`)}`;
+  $('#period-field').hidden = tab in NEXT; // unfinished orders are always all shown, so a period would only confuse
   const visible = orders.filter((o) => o.status === tab);
   if (tab === 'order_received' || tab === 'preparing') visible.reverse(); // oldest first, so nobody waits longest
   listEl.innerHTML = visible.length ? html`${visible.map(orderCard)}` : html`<div class="card empty">${EMPTY[tab]}</div>`;

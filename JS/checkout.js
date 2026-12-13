@@ -13,7 +13,7 @@ function renderSummary() {
   $('#summary').innerHTML = html`
     <ul>${lines.map((l) => html`
       <li class="summary-item">
-        <b>${l.qty} × ${l.drink?.name ?? 'Unavailable drink'}</b><span class="num">${peso(l.total)}</span>
+        <b>${l.qty} × ${l.drink?.name ?? `${l.name ?? 'A drink'} (not available)`}</b><span class="num">${peso(l.total)}</span>
         <small>${itemOptions(l)}</small>
       </li>`)}
     </ul>
@@ -51,7 +51,7 @@ onSubmit(form, async (values) => {
   try {
     const { id } = await api('orders.php', { ...values, usePoints: 'usePoints' in values, items, total });
     writeCart([]);
-    sessionStorage.setItem('lastOrderId', id);
+    localStorage.setItem('lastOrderId', id); // lets a guest find the order again later
     location.href = `order-status.html?orderId=${id}`;
   } catch (err) {
     // A price or a drink changed: show the new total before they try again

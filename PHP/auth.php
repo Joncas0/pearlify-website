@@ -9,12 +9,18 @@ function sign_in(string $key, int $id): void
     $_SESSION[$key] = $id;
 }
 
+/** A password as typed. It is never trimmed, since spaces can be part of it. */
+function typed(string $key): string
+{
+    $v = body()[$key] ?? '';
+    return is_string($v) ? $v : '';
+}
+
 function check_login(string $table, string $id_column): int
 {
     $email = email_field();
-    $pass = body()['password'] ?? '';
     $row = q("SELECT $id_column AS id, password FROM $table WHERE email = ?", [$email])->fetch();
-    if (!$row || !is_string($pass) || !password_verify($pass, $row['password'])) {
+    if (!$row || !password_verify(typed('password'), $row['password'])) {
         fail(401, 'That email and password do not match. Check both and try again.', 'password');
     }
     return $row['id'];
@@ -31,7 +37,7 @@ if ($action === 'me') {
     $c = current_customer();
     reply(200, [
         'customer' => $c ? [
-            'fname' => $c['fname'], 'name' => $c['fname'] . ' ' . $c['lname'], 'email' => $c['email'], 'contact' => $c['contactnum'], 'points' => $c['loyalpoints'],
+            'fname' => $c['fname'], 'lname' => $c['lname'], 'name' => $c['fname'] . ' ' . $c['lname'], 'email' => $c['email'], 'contact' => $c['contactnum'], 'points' => $c['loyalpoints'], 'freeDrinkPoints' => FREE_DRINK_COST,
             'address' => q('SELECT address FROM customer_orders WHERE customer_id = ? ORDER BY corders_id DESC LIMIT 1', [$c['customer_id']])->fetchColumn() ?: '',
         ] : null,
         'admin' => current_admin(),
@@ -67,6 +73,23 @@ switch ($action) {
 
     case 'logout':
         unset($_SESSION['customer_id']);
+        break;
+
+    case 'details': // the email stays, since it is the login
+        $c = current_customer() ?? fail(401, 'Log in again to change your details.');
+        q('UPDATE customers SET fname = ?, lname = ?, contactnum = ? WHERE customer_id = ?',
+            [text('fname', 'First name', 1, 50), text('lname', 'Last name', 1, 50), phone_field(), $c['customer_id']]);
+        break;
+
+    case 'password':
+        $admin = ($_GET['as'] ?? '') === 'admin';
+        [$table, $column] = $admin ? ['admins', 'admin_id'] : ['customers', 'customer_id'];
+        $me = ($admin ? current_admin() : current_customer()) ?? fail(401, 'Log in again to change your password.');
+        if (!password_verify(typed('current'), q("SELECT password FROM $table WHERE $column = ?", [$me[$column]])->fetchColumn())) {
+            fail(422, 'That is not your current password.', 'current');
+        }
+        q("UPDATE $table SET password = ? WHERE $column = ?", [password_hash(password_field(), PASSWORD_BCRYPT), $me[$column]]);
+        session_regenerate_id(true);
         break;
 
     case 'admin_login':

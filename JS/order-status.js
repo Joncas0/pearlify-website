@@ -1,5 +1,6 @@
 const page = $('#main');
-const orderId = new URLSearchParams(location.search).get('orderId')?.trim().toUpperCase() || sessionStorage.getItem('lastOrderId');
+const asked = new URLSearchParams(location.search).get('orderId')?.trim().toUpperCase();
+const orderId = asked ?? localStorage.getItem('lastOrderId'); // an empty ?orderId= opens the search
 
 const STAGES = {
   order_received: ['Order received', 'We have your order', 'The shop will start on it soon.'],
@@ -51,7 +52,7 @@ function render(order) {
   page.innerHTML = html`
     <h1>${title}</h1>
     <p class="status-lead">${lead}</p>
-    <p class="status-meta"><span>Order <b>${order.id}</b></span><span>Placed ${dateTime(order.timestamps.order_received)}</span></p>
+    <p class="status-meta"><span>Order <b>${order.id}</b></span><span>Placed ${dateTime(order.timestamps.order_received)}</span><a href="order-status.html?orderId=">Track a different order</a></p>
     ${order.status === 'delivered' && review(order)}
     <div class="status-layout">
       <section aria-label="Progress">

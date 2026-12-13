@@ -62,7 +62,7 @@ loadMenu().then((menu) => {
 
   const chosen = () => {
     const data = new FormData(form);
-    return { id: drink.id, size: data.get('size'), sugar: data.get('sugar'), addons: data.getAll('addons') };
+    return { id: drink.id, name: drink.name, size: data.get('size'), sugar: data.get('sugar'), addons: data.getAll('addons') };
   };
 
   function refresh() {

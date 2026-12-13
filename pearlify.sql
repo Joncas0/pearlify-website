@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS item_orders (
   itemorder_id INT AUTO_INCREMENT PRIMARY KEY,
   corder_id    INT NOT NULL,
   menu_id      INT NOT NULL,
+  item_name    VARCHAR(60) NOT NULL, -- the name when it was sold, so renaming a drink never changes old receipts
   size         ENUM('Regular','Large') NOT NULL,
   sweetlvl     ENUM('0%','30%','50%','70%','100%') NOT NULL,
   addons1      INT NULL,

@@ -31,6 +31,19 @@ onSubmit(form, async (values) => {
   await loadOrExplain();
 });
 
+const passwordDialog = $('#password-dialog');
+const passwordForm = $('form', passwordDialog);
+$('#change-password').addEventListener('click', () => {
+  passwordForm.reset();
+  clearFormErrors(passwordForm);
+  passwordDialog.showModal();
+});
+onSubmit(passwordForm, async (values) => {
+  await api('auth.php?action=password&as=admin', values);
+  passwordDialog.close();
+  notify('Your password was changed');
+});
+
 listEl.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-remove]');
   if (!button || !confirm(`Remove ${button.dataset.name} as an admin? They lose access right away.`)) return;

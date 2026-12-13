@@ -59,7 +59,7 @@ foreach ($items as $i) {
     $count += $qty;
     $subtotal += $unit * $qty;
     $cheapest = min($cheapest, $drink['base_price']);
-    $rows[] = [$drink['menu_id'], $size, $sugar, $addons[$extra[0] ?? '']['addons_id'] ?? null, $addons[$extra[1] ?? '']['addons_id'] ?? null, $qty, $unit];
+    $rows[] = [$drink['menu_id'], $drink['menu_name'], $size, $sugar, $addons[$extra[0] ?? '']['addons_id'] ?? null, $addons[$extra[1] ?? '']['addons_id'] ?? null, $qty, $unit];
 }
 if ($count > MAX_PER_ORDER) {
     fail(422, 'One order can have at most ' . MAX_PER_ORDER . ' drinks. Remove some to continue.');
@@ -90,7 +90,7 @@ q('INSERT INTO customer_orders (order_code, customer_id, full_name, email, conta
     [$code, $customer['customer_id'] ?? null, $name, $email, $contact, $address, $notes, $pay, $discount, $total, $redeem ? FREE_DRINK_COST : 0, date('Y-m-d H:i:s')]);
 $order_id = $pdo->lastInsertId();
 foreach ($rows as $r) {
-    q('INSERT INTO item_orders (corder_id, menu_id, size, sweetlvl, addons1, addons2, quantity, unit_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [$order_id, ...$r]);
+    q('INSERT INTO item_orders (corder_id, menu_id, item_name, size, sweetlvl, addons1, addons2, quantity, unit_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [$order_id, ...$r]);
 }
 $pdo->commit();
 reply(201, ['id' => $code]);

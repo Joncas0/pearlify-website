@@ -74,8 +74,7 @@ function seriesCard(drinks) {
     </section>`;
 }
 
-function renderAlerts(orders, drinks) {
-  const waiting = orders.filter((o) => o.status === 'order_received').length;
+function renderAlerts(orders, drinks, waiting) {
   const revenue = sum(orders, (o) => o.total);
   const alerts = [
     waiting > 0 && html`${plural(waiting, 'new order')} waiting to be started<a href="admin-orders.html">Open orders</a>`,
@@ -86,10 +85,10 @@ function renderAlerts(orders, drinks) {
   $('#alerts').innerHTML = html`${alerts.map((a) => html`<p>${icon('alert')}<span>${a}</span></p>`)}`;
 }
 
-function render(all) {
+function render({ orders: all, waiting }) {
   const orders = all.filter((o) => o.status !== 'cancelled');
   const drinks = drinkTotals(orders);
-  renderAlerts(orders, drinks);
+  renderAlerts(orders, drinks, waiting);
   if (!orders.length) {
     board.innerHTML = html`<div class="card empty">No orders ${PERIODS[period.value]}. Sales show up here as soon as the first one comes in.</div>`;
     return;
@@ -124,7 +123,7 @@ function render(all) {
 
 async function load() {
   try {
-    render((await admin(`orders&period=${period.value}`)).orders);
+    render(await admin(`orders&period=${period.value}`));
   } catch (err) {
     showLoadError(board, err);
   }

@@ -45,7 +45,7 @@ function db(): PDO
 {
     static $pdo = null;
     if ($pdo === null) {
-        $file = __DIR__ . '/config.php';
+        $file = getenv('PEARLIFY_CONFIG') ?: __DIR__ . '/config.php'; // tests point this at their own database
         if (!is_file($file)) {
             fail(503, 'PHP/config.php is missing. Copy PHP/config.sample.php and fill in your MySQL login.');
         }
@@ -187,12 +187,12 @@ function load_orders(string $where, array $args): array
     }
     if ($orders) {
         $in = implode(',', array_fill(0, count($orders), '?'));
-        $sql = "SELECT i.*, m.menu_name, m.category, m.image, a.ao_name AS a1, b.ao_name AS a2 FROM item_orders i
+        $sql = "SELECT i.*, m.category, m.image, a.ao_name AS a1, b.ao_name AS a2 FROM item_orders i
                 JOIN menu m ON m.menu_id = i.menu_id LEFT JOIN addons a ON a.addons_id = i.addons1 LEFT JOIN addons b ON b.addons_id = i.addons2
                 WHERE i.corder_id IN ($in) ORDER BY i.itemorder_id";
         foreach (q($sql, array_keys($orders)) as $i) {
             $orders[$i['corder_id']]['items'][] = [
-                'name' => $i['menu_name'], 'category' => $i['category'], 'image' => $i['image'], 'size' => $i['size'], 'sugar' => $i['sweetlvl'],
+                'name' => $i['item_name'], 'category' => $i['category'], 'image' => $i['image'], 'size' => $i['size'], 'sugar' => $i['sweetlvl'],
                 'addons' => array_values(array_filter([$i['a1'], $i['a2']])), 'quantity' => $i['quantity'], 'price' => $i['unit_price'],
             ];
         }
