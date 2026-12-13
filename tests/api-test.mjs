@@ -184,6 +184,10 @@ assert.equal((await laptop('auth.php?action=password', { current: ana.password, 
 assert.equal((await laptop('auth.php')).customer.fname, 'Anna');
 assert.equal((await phone('auth.php')).customer, null);
 
+// An open session can not be used to guess the current password
+for (let n = 0; n < 5; n++) assert.equal((await laptop('auth.php?action=password', { current: `guess-${n}`, password: 'whatever-12' })).field, 'current');
+assert.equal((await laptop('auth.php?action=password', { current: 'changed-again', password: 'whatever-12' })).status, 429);
+
 // The server only uses session ids it made itself
 const planted = await fetch(base + 'auth.php', { headers: { cookie: 'pearlify=chosenbyanattacker123456' } });
 assert.match(planted.headers.get('set-cookie') ?? '', /^pearlify=(?!chosen)/);

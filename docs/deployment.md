@@ -37,7 +37,7 @@ Any SMTP account works. With Gmail, turn on 2-step verification, create an **app
 'mail' => ['host' => 'smtp.gmail.com', 'port' => 587, 'user' => 'you@gmail.com', 'pass' => 'app password', 'from' => 'you@gmail.com'],
 ```
 
-The "Forgot password?" links appear on both login pages once this is set. Links work once, for 30 minutes.
+The "Forgot password?" links appear on both login pages once this is set. Links work once, for 30 minutes. The page always says a link is on its way, even when sending fails, so after setting this up ask for a link yourself. If it does not arrive, the reason is in the PHP or Apache error log.
 
 ## Captcha
 

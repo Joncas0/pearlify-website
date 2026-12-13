@@ -88,12 +88,16 @@ switch ($action) {
     case 'password':
         [$table, $column] = account();
         $me = signed_in($table, $column) ?? fail(401, 'Log in again to change your password.');
+        if (too_many_tries("password|$table|{$me['email']}")) {
+            fail(429, 'Too many wrong passwords. Wait 15 minutes, then try again.', 'current');
+        }
         if (!password_verify(typed('current'), $me['password'])) {
             fail(422, 'That is not your current password.', 'current');
         }
         $hash = password_hash(password_field(), PASSWORD_BCRYPT);
         q("UPDATE $table SET password = ? WHERE $column = ?", [$hash, $me[$column]]);
         q("DELETE FROM password_resets WHERE $column = ?", [$me[$column]]);
+        forget_tries("password|$table|{$me['email']}");
         sign_in($column, $me[$column], $hash); // keeps this device logged in
         break;
 

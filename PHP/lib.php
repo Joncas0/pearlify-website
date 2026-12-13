@@ -13,6 +13,7 @@ const CATEGORIES      = ['classic', 'premium', 'oreo', 'fruity'];
 const CANCEL_REASONS  = ['invalid_info', 'out_of_stock', 'delivery_area', 'payment_issue', 'prank_order'];
 
 ini_set('display_errors', '0');
+ini_set('zend.exception_ignore_args', '1'); // error logs must never hold a piece of a password
 date_default_timezone_set('Asia/Manila');
 header_remove('X-Powered-By');
 ini_set('session.use_strict_mode', '1'); // ignore session ids this server did not make
