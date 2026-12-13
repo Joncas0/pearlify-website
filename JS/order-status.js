@@ -22,7 +22,7 @@ function tracker(order) {
   return html`<ol class="tracker">${keys.map((key, i) => html`
     <li class="${i === current ? 'now' : i > current && 'todo'}" ${i === current && new Safe('aria-current="step"')}>
       <i class="pearl ${i <= current && 'on'}"></i>
-      <h3>${STAGES[key][0]}</h3>
+      <h2>${STAGES[key][0]}</h2>
       ${order.timestamps[key] && html`<time datetime="${order.timestamps[key]}">${dateTime(order.timestamps[key])}</time>`}
     </li>`)}</ol>`;
 }

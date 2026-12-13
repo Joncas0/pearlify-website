@@ -8,9 +8,9 @@
 .tracker::before { content: ""; position: absolute; left: 10px; top: -8px; bottom: -8px; width: 36px; border: 2.5px solid var(--brown); border-radius: 18px; background: var(--milk); }
 .tracker li { position: relative; min-height: 48px; }
 .tracker .pearl { --pearl: 24px; position: absolute; left: -48px; top: 2px; }
-.tracker h3 { font-size: 1.0625rem; font-weight: 600; }
+.tracker h2 { font-size: 1.0625rem; font-weight: 600; }
 .tracker .todo { color: var(--ink-2); }
-.tracker .todo h3 { font-weight: 500; }
+.tracker .todo h2 { font-weight: 500; }
 .tracker .now .pearl { box-shadow: 0 0 0 4px var(--orange); }
 .tracker time { font-size: 0.9375rem; color: var(--ink-2); }
 

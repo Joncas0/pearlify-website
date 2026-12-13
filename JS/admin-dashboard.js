@@ -10,7 +10,9 @@ const sum = (list, value) => list.reduce((total, item) => total + value(item), 0
 // The lowest round axis top that divides into four equal, whole steps
 function axisTop(max) {
   for (let size = 1; ; size *= 10) {
-    for (const step of [1, 2, 5]) if (step * size * 4 >= max) return step * size * 4;
+    for (const step of [1, 1.5, 2, 2.5, 3, 4, 5, 7.5]) {
+      if (Number.isInteger(step * size) && step * size * 4 >= max) return step * size * 4;
+    }
   }
 }
 
@@ -74,23 +76,22 @@ function seriesCard(drinks) {
     </section>`;
 }
 
-function renderAlerts(orders, drinks, waiting) {
+function alertList(orders, drinks, waiting) {
   const revenue = sum(orders, (o) => o.total);
   const alerts = [
     waiting > 0 && html`${plural(waiting, 'new order')} waiting to be started<a href="admin-orders.html">Open orders</a>`,
     drinks[0]?.sold > 10 && html`${drinks[0].name} is selling fast, ${drinks[0].sold} sold ${PERIODS[period.value]}. Check the stock<a href="admin-drinks.html">Open drinks</a>`,
     orders.length > 5 && revenue / orders.length < 200 && html`The average order is only ${peso(Math.round(revenue / orders.length))}. A bundle or add-on promo may help`,
   ].filter(Boolean);
-  $('#alerts').hidden = !alerts.length;
-  $('#alerts').innerHTML = html`${alerts.map((a) => html`<p>${icon('alert')}<span>${a}</span></p>`)}`;
+  return alerts.length > 0 && html`<div class="alerts">${alerts.map((a) => html`<p>${icon('alert')}<span>${a}</span></p>`)}</div>`;
 }
 
 function render({ orders: all, waiting }) {
   const orders = all.filter((o) => o.status !== 'cancelled');
   const drinks = drinkTotals(orders);
-  renderAlerts(orders, drinks, waiting);
+  const alerts = alertList(orders, drinks, waiting);
   if (!orders.length) {
-    board.innerHTML = html`<div class="card empty">No orders ${PERIODS[period.value]}. Sales show up here as soon as the first one comes in.</div>`;
+    board.innerHTML = html`${alerts}<div class="card empty">No orders ${PERIODS[period.value]}. Sales show up here as soon as the first one comes in.</div>`;
     return;
   }
   const revenue = sum(orders, (o) => o.total);
@@ -98,7 +99,7 @@ function render({ orders: all, waiting }) {
   const peak = hours.reduce((best, h) => (h.value > best.value ? h : best));
   const today = period.value === 'today';
   const days = period.value === 'week' ? 7 : 30;
-  board.innerHTML = html`
+  board.innerHTML = html`${alerts}
     <section class="card stats" aria-label="Totals ${PERIODS[period.value]}">
       <p class="stat"><span>Revenue</span><b>${peso(revenue)}</b></p>
       <p class="stat"><span>Orders</span><b>${orders.length}</b></p>

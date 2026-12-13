@@ -30,8 +30,7 @@
   --header: 72px;
   --r-control: 12px;
   --r-card: 20px;
-  --ease: cubic-bezier(0.23, 1, 0.32, 1);          /* things that enter, leave or answer a press */
-  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);    /* things that travel across the page */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
