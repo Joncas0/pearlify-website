@@ -7,6 +7,7 @@
   <meta name="robots" content="noindex">
   <title>Admins | Pearlify admin</title>
   <link rel="icon" href="../media/logo.png" type="image/png">
+  <link rel="preload" href="../media/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../CSS/base.css">
   <link rel="stylesheet" href="../CSS/admin.css">
   <script src="../JS/app.js" defer></script>
@@ -19,8 +20,10 @@
     <main id="main" class="admin-main">
       <div class="page-head">
         <h1>Admins</h1>
-        <button class="btn" type="button" id="add"><svg class="icon" aria-hidden="true"><use href="../media/icons.svg#plus"></use></svg>Add an admin</button>
-        <button class="btn btn-quiet" type="button" id="change-password">Change my password</button>
+        <div class="head-actions">
+          <button class="btn btn-quiet" type="button" id="change-password">Change my password</button>
+          <button class="btn" type="button" id="add"><svg class="icon" aria-hidden="true"><use href="../media/icons.svg#plus"></use></svg>Add an admin</button>
+        </div>
       </div>
       <div id="admins"></div>
     </main>

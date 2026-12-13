@@ -20,7 +20,7 @@ const checkedIf = (on) => on && new Safe('checked');
 // ---------- Formatting ----------
 const peso = (amount) => '₱' + Number(amount).toLocaleString('en-PH');
 const dateTime = (iso) => new Date(iso).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n, word) => `${n.toLocaleString('en-PH')} ${word}${n === 1 ? '' : 's'}`;
 const pearls = (on, total) => html`<span class="pearls" aria-hidden="true">${Array.from({ length: total }, (_, i) => html`<i class="pearl ${i < on && 'on'}"></i>`)}</span>`;
 const itemOptions = (item) => [item.size, `${item.sugar} sweet`, ...item.addons].join(', ');
 const PAYMENT = { cod: 'Cash on delivery', gcash: 'GCash' };

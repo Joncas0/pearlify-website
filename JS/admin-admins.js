@@ -6,11 +6,11 @@ async function load() {
   const { admins } = await admin('admins');
   listEl.innerHTML = html`
     <div class="card table-wrap"><table>
-      <thead><tr><th>Name</th><th>Added</th><th><span class="visually-hidden">Remove</span></th></tr></thead>
+      <thead><tr><th>Name</th><th class="extra">Added</th><th><span class="visually-hidden">Remove</span></th></tr></thead>
       <tbody>${admins.map((a) => html`
         <tr>
-          <td>${a.name}${a.me && ' (you)'}<span class="sub">${a.email}</span></td>
-          <td>${new Date(a.added).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+          <td class="name">${a.name}${a.me && ' (you)'}<span class="sub">${a.email}</span></td>
+          <td class="extra">${new Date(a.added).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
           <td><div class="row-actions">${!a.me && html`<button class="btn-text" type="button" data-remove="${a.id}" data-name="${a.name}">${icon('trash')}Remove<span class="visually-hidden"> ${a.name}</span></button>`}</div></td>
         </tr>`)}</tbody>
     </table></div>`;

@@ -7,15 +7,15 @@ async function load() {
   drinks = (await admin('drinks')).drinks;
   listEl.innerHTML = html`
     <div class="card table-wrap"><table>
-      <thead><tr><th colspan="2">Drink</th><th>Series</th><th class="right">Price</th><th>On the menu</th><th><span class="visually-hidden">Edit</span></th></tr></thead>
+      <thead><tr><th colspan="2">Drink</th><th class="extra">Series</th><th class="right">Price</th><th class="wrap-head">On the menu</th><th><span class="visually-hidden">Edit</span></th></tr></thead>
       <tbody>${drinks.map((d) => html`
         <tr data-id="${d.id}" class="${!d.available && 'off'}">
           <td class="photo"><img src="../${d.image}" alt="" loading="lazy"></td>
-          <td>${d.name}</td>
-          <td>${SERIES[d.category]}</td>
+          <td class="name">${d.name}</td>
+          <td class="extra">${SERIES[d.category]}</td>
           <td class="right">${peso(d.price)}</td>
           <td><label class="switch-field"><input type="checkbox" data-toggle ${checkedIf(d.available)}><span class="visually-hidden">${d.name} is on the menu</span></label></td>
-          <td><div class="row-actions"><button class="btn-text" type="button" data-edit>${icon('edit')}Edit<span class="visually-hidden"> ${d.name}</span></button></div></td>
+          <td><div class="row-actions"><button class="btn-text" type="button" data-edit>${icon('edit')}<span class="word" aria-hidden="true">Edit</span><span class="visually-hidden">Edit ${d.name}</span></button></div></td>
         </tr>`)}</tbody>
     </table></div>`;
 }

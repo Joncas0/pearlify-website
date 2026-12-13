@@ -7,15 +7,14 @@ admin('users').then(({ users }) => {
   }
   el.innerHTML = html`
     <div class="card table-wrap"><table>
-      <thead><tr><th>Customer</th><th>Mobile</th><th class="right">Orders</th><th class="right">Spent</th><th class="right">Points</th><th>Joined</th></tr></thead>
+      <thead><tr><th>Customer</th><th class="right">Orders</th><th class="right">Spent</th><th class="right">Points</th><th class="extra">Joined</th></tr></thead>
       <tbody>${users.map((u) => html`
         <tr>
-          <td>${u.name}<span class="sub">${u.email}</span></td>
-          <td>${u.contact}</td>
+          <td class="name">${u.name}<span class="sub">${u.email}</span><span class="sub">${u.contact}</span></td>
           <td class="right">${u.orders}</td>
           <td class="right">${peso(u.spent)}</td>
-          <td class="right">${u.points}</td>
-          <td>${new Date(u.joined).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+          <td class="right">${u.points.toLocaleString('en-PH')}</td>
+          <td class="extra">${new Date(u.joined).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
         </tr>`)}</tbody>
     </table></div>`;
 }).catch((err) => showLoadError(el, err));

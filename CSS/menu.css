@@ -2,7 +2,6 @@
 .series-filter button { flex: none; min-height: 44px; padding: 8px 20px; border: 1.5px solid #B08A6E; border-radius: 22px; background: var(--milk); font-weight: 600; transition: background-color 140ms ease; }
 .series-filter button[aria-pressed="true"] { background: var(--brown); border-color: var(--brown); color: var(--cream); }
 
-.menu { min-height: 60vh; }
 .series { padding-top: 48px; }
 .series h2 { font: 400 1.75rem/1.2 var(--display); color: var(--brown); margin-bottom: 28px; }
 

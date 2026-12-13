@@ -116,6 +116,8 @@ th, td { padding: 12px 20px; border-bottom: 1px solid var(--line); text-align: l
 tbody tr:last-child td { border-bottom: 0; }
 th { color: var(--ink-2); font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
 .right { text-align: right; }
+.right, .extra { white-space: nowrap; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 td .sub { display: block; color: var(--ink-2); font-size: 0.875rem; }
 td.photo { width: 72px; padding-right: 0; }
 td.photo img { width: 36px; height: 52px; object-fit: contain; }
@@ -195,5 +197,11 @@ dialog .notice { margin-top: 8px; }
   .chart .x .minor { visibility: hidden; }
   .card { padding: 16px; }
   .stats, .table-wrap { padding: 0; }
-  th, td { padding: 10px 14px; }
+  th, td { padding: 10px; }
+  .extra { display: none; }
+  td.name { min-width: 132px; overflow-wrap: anywhere; }
+  td.photo { width: 48px; }
+  .wrap-head { white-space: normal; }
+  .row-actions .word { display: none; } /* the pencil stays, and screen readers still hear the drink's name */
+  .row-actions { margin-right: -8px; }
 }

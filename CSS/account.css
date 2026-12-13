@@ -1,4 +1,4 @@
-.account-page { min-height: 70vh; display: grid; }
+.account-page { display: grid; }
 
 /* Log in and sign up */
 .sign-in { display: grid; grid-template-columns: 1fr 1fr; }

@@ -1,5 +1,5 @@
 /* Cart and checkout: the main column on the left, the running total on the right */
-.order-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; min-height: 50vh; }
+.order-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; }
 .order-layout > .state { grid-column: 1 / -1; }
 .summary { position: sticky; top: calc(var(--header) + 24px); }
 
