@@ -125,7 +125,7 @@ switch ($action) {
     case 'GET users':
         $rows = q("SELECT c.fname, c.lname, c.email, c.contactnum, c.loyalpoints, c.created_at,
                      COUNT(o.corders_id) AS orders, COALESCE(SUM(CASE WHEN o.status = 'delivered' THEN o.total END), 0) AS spent
-                   FROM customers c LEFT JOIN customer_orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id ORDER BY c.customer_id DESC")->fetchAll();
+                   FROM customers c LEFT JOIN customer_orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id, c.fname, c.lname, c.email, c.contactnum, c.loyalpoints, c.created_at ORDER BY c.customer_id DESC")->fetchAll();
         reply(200, ['users' => array_map(fn ($r) => ['name' => $r['fname'] . ' ' . $r['lname'], 'email' => $r['email'], 'contact' => $r['contactnum'],
             'points' => $r['loyalpoints'], 'orders' => $r['orders'], 'spent' => (int) $r['spent'], 'joined' => iso($r['created_at'])], $rows)]);
 

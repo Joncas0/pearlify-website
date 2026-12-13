@@ -13,6 +13,16 @@ if (!is_post()) {
     $found ? reply(200, ['order' => $found[0]]) : fail(404, 'We could not find that order. Check the order number.');
 }
 
+// The same key means the same checkout: a double press, a refresh, or a retry after the connection dropped
+$key = body()['key'] ?? null;
+if ($key !== null && (!is_string($key) || !preg_match('/^[a-f0-9]{32}$/', $key))) {
+    fail(422, 'Reload the page and try again.');
+}
+$placed = fn () => $key === null ? false : q('SELECT order_code FROM customer_orders WHERE request_key = ?', [$key])->fetchColumn();
+if ($first = $placed()) {
+    reply(200, ['id' => $first]);
+}
+
 // Delivery details
 $name = text('name', 'Full name', 2, 100);
 $email = email_field();
@@ -85,9 +95,17 @@ if ($redeem) {
     }
 }
 $code = 'ORD-' . strtoupper(bin2hex(random_bytes(5))); // random, so nobody can guess another customer's order
-q('INSERT INTO customer_orders (order_code, customer_id, full_name, email, contactnum, address, notes, paymethod, discount, total, loyalpts_used, order_placed)
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [$code, $customer['customer_id'] ?? null, $name, $email, $contact, $address, $notes, $pay, $discount, $total, $redeem ? FREE_DRINK_COST : 0, date('Y-m-d H:i:s')]);
+try {
+    q('INSERT INTO customer_orders (order_code, request_key, customer_id, full_name, email, contactnum, address, notes, paymethod, discount, total, loyalpts_used, order_placed)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [$code, $key, $customer['customer_id'] ?? null, $name, $email, $contact, $address, $notes, $pay, $discount, $total, $redeem ? FREE_DRINK_COST : 0, date('Y-m-d H:i:s')]);
+} catch (PDOException $e) {
+    $pdo->rollBack(); // also gives back any points just taken
+    if ($first = $placed()) { // the same checkout arrived twice at the same moment, and the other one won
+        reply(200, ['id' => $first]);
+    }
+    throw $e;
+}
 $order_id = $pdo->lastInsertId();
 foreach ($rows as $r) {
     q('INSERT INTO item_orders (corder_id, menu_id, item_name, size, sweetlvl, addons1, addons2, quantity, unit_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [$order_id, ...$r]);

@@ -37,6 +37,13 @@ assert.equal(saved.total, 220);
 assert.equal(saved.customer.phone, '09171234567');
 assert.equal((await order(guest, { items: [{ ...pearly, size: 'Large', addons: ['Pearl', 'Pudding'], qty: 1 }], total: 175 })).status, 201);
 
+// Pressing "Place order" again with the same key returns the first order instead of making a second one
+const key = 'a'.repeat(32);
+const twice = [await order(guest, { key }), await order(guest, { key })];
+assert.equal(twice[1].id, twice[0].id);
+assert.notEqual((await order(guest, { key: 'b'.repeat(32) })).id, twice[0].id);
+assert.equal((await order(guest, { key: "' OR 1=1" })).status, 422);
+
 // Bad input is refused, and the reply names the field
 for (const [extra, status, field] of [
   [{ total: 1 }, 409, 'total'],
@@ -108,6 +115,12 @@ assert.equal((await guest('orders.php?mine=1')).status, 401);
 assert.equal((await customer('reviews.php', { code: paid.id, rating: 6 })).status, 422);
 assert.equal((await customer('reviews.php', { code: paid.id, rating: 5, comment: 'Masarap!' })).status, 201);
 assert.equal((await customer('reviews.php', { code: paid.id, rating: 1 })).status, 409);
+
+// Every admin list opens, with the right numbers
+const ana0 = (await admin('admin.php?action=users')).users.find((u) => u.email === 'ana@example.com');
+assert.deepEqual([ana0.name, ana0.orders, ana0.spent, ana0.points], ['Ana Cruz', 2, 1100, 11]);
+assert.deepEqual((await admin('admin.php?action=reviews')).reviews.map((r) => [r.rating, r.comment]), [[5, 'Masarap!']]);
+for (const period of ['today', 'week', 'month', 'all']) assert.equal((await admin(`admin.php?action=orders&period=${period}`)).status, 200);
 
 // Hiding a drink takes it off the menu and blocks carts that still hold it
 const drink = (await admin('admin.php?action=drinks')).drinks.find((d) => d.name === 'Pearly Milk Tea');

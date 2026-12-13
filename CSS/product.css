@@ -1,3 +1,5 @@
+html { scroll-padding-bottom: 140px; } /* the sticky buy bar must not cover the option a keyboard user lands on */
+
 .product-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
 
 /* The chosen cup stands on its own piece of counter */

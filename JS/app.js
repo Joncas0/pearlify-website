@@ -115,6 +115,7 @@ function readCart() {
 
 function writeCart(items) {
   localStorage.setItem('cart', JSON.stringify(items));
+  localStorage.removeItem('orderKey'); // a changed cart is a new order
   updateCartCount(true);
 }
 

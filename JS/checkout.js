@@ -2,6 +2,14 @@ const form = $('#checkout');
 const stateEl = $('#checkout-state');
 let menu, customer, total;
 
+// One key per checkout. It survives a refresh, so trying again after a lost connection never orders twice.
+function orderKey() {
+  if (!localStorage.getItem('orderKey')) {
+    localStorage.setItem('orderKey', Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
+  }
+  return localStorage.getItem('orderKey');
+}
+
 function renderSummary() {
   const lines = cartLines(menu);
   const subtotal = lines.reduce((sum, l) => sum + l.total, 0);
@@ -52,7 +60,7 @@ $('#summary').addEventListener('change', () => {
 onSubmit(form, async (values) => {
   const items = readCart().map(({ id, size, sugar, addons, qty }) => ({ id, size, sugar, addons, qty }));
   try {
-    const { id } = await api('orders.php', { ...values, usePoints: 'usePoints' in values, items, total });
+    const { id } = await api('orders.php', { ...values, key: orderKey(), usePoints: 'usePoints' in values, items, total });
     writeCart([]);
     localStorage.setItem('lastOrderId', id); // lets a guest find the order again later
     location.href = `order-status.html?orderId=${id}`;

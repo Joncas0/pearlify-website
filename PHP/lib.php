@@ -57,7 +57,8 @@ function db(): PDO
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]);
-        $pdo->exec("SET time_zone = '+08:00'");
+        // XAMPP's MariaDB is not strict by default and would quietly shorten or change bad values. Refuse them instead.
+        $pdo->exec("SET time_zone = '+08:00', sql_mode = 'STRICT_ALL_TABLES,ONLY_FULL_GROUP_BY,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
     }
     return $pdo;
 }

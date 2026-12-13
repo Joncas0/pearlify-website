@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS addons (
 CREATE TABLE IF NOT EXISTS customer_orders (
   corders_id    INT AUTO_INCREMENT PRIMARY KEY,
   order_code    CHAR(14)     NOT NULL UNIQUE,
+  request_key   CHAR(32)     NULL UNIQUE, -- one per checkout, so a repeated "Place order" never makes a second order
   customer_id   INT          NULL,
   full_name     VARCHAR(100) NOT NULL,
   email         VARCHAR(100) NOT NULL,

@@ -15,3 +15,9 @@ PHP/config.php
 
 # Photos added through the admin belong to the local database
 /media/uploads/
+
+# Database backups can hold customer data
+/backups/
+
+# The first admin login on this PC
+/LOCAL-ADMIN-LOGIN.txt
