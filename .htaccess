@@ -10,9 +10,10 @@ RewriteRule \.(php|phtml|phar)$ - [F,NC]
 RewriteRule ^(HTML|CSS|JS|media)/ - [L]
 RewriteRule ^ - [F]
 
-# Run only our own scripts, never load the site inside another one, and keep order numbers out of links to other sites.
+# Run only our own scripts (and the Cloudflare captcha, if it is turned on), never load the site inside another one,
+# and keep order numbers out of links to other sites.
 # 'unsafe-inline' is for style attributes only, which set chart and pearl sizes.
-Header always set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 Header always set X-Frame-Options "DENY"
 Header always set X-Content-Type-Options "nosniff"
 Header always set Referrer-Policy "same-origin"

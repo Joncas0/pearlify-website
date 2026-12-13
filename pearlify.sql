@@ -99,6 +99,17 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   KEY login_key_idx (login_key)
 );
 
+-- One waiting "forgot password" link per account. Only a hash of the link is stored.
+CREATE TABLE IF NOT EXISTS password_resets (
+  reset_id    INT AUTO_INCREMENT PRIMARY KEY,
+  customer_id INT      NULL UNIQUE,
+  admin_id    INT      NULL UNIQUE,
+  token_hash  CHAR(64) NOT NULL UNIQUE,
+  expires_at  DATETIME NOT NULL,
+  CONSTRAINT fk_reset_customer FOREIGN KEY (customer_id) REFERENCES customers (customer_id) ON DELETE CASCADE,
+  CONSTRAINT fk_reset_admin    FOREIGN KEY (admin_id) REFERENCES admins (admin_id) ON DELETE CASCADE
+);
+
 -- INSERT IGNORE: importing again never overwrites prices changed in the admin.
 INSERT IGNORE INTO menu (menu_id, slug, menu_name, category, base_price, image) VALUES
 (1,  'pearly-milk-tea',            'Pearly Milk Tea',                'classic', 110, 'media/drinks/pearly.webp'),

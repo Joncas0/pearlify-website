@@ -2,22 +2,18 @@
 // Customer and admin accounts.
 require __DIR__ . '/lib.php';
 
-/** A password as typed. It is never trimmed, since spaces can be part of it. */
-function typed(string $key): string
+/** The table and key column this request is about. Only these two pairs ever reach a query. */
+function account(): array
 {
-    $v = body()[$key] ?? '';
-    return is_string($v) ? $v : '';
+    return ($_GET['as'] ?? '') === 'admin' ? ['admins', 'admin_id'] : ['customers', 'customer_id'];
 }
 
-/** Checks an email and password and logs that person in. Five wrong tries lock that email for this visitor for 15 minutes. */
+/** Checks an email and password and logs that person in. */
 function log_in(string $table, string $column): void
 {
+    check_captcha();
     $email = email_field();
-    // shortcut: counted per email and address, so many addresses together can still guess. Add a captcha before a public launch.
-    $key = hash('sha256', "$table|$email|{$_SERVER['REMOTE_ADDR']}");
-    q('DELETE FROM login_attempts WHERE tried_at < ?', [date('Y-m-d H:i:s', strtotime('-15 minutes'))]);
-    q('INSERT INTO login_attempts (login_key, tried_at) VALUES (?, ?)', [$key, date('Y-m-d H:i:s')]); // before the check, so parallel tries count too
-    if (q('SELECT COUNT(*) FROM login_attempts WHERE login_key = ?', [$key])->fetchColumn() > 5) {
+    if (too_many_tries("$table|$email")) {
         fail(429, 'Too many wrong passwords. Wait 15 minutes, then try again.', 'password');
     }
     $row = q("SELECT $column AS id, password FROM $table WHERE email = ?", [$email])->fetch();
@@ -27,7 +23,7 @@ function log_in(string $table, string $column): void
     if (!$row || !password_verify(typed('password'), $row['password'])) {
         fail(401, 'That email and password do not match. Check both and try again.', 'password');
     }
-    q('DELETE FROM login_attempts WHERE login_key = ?', [$key]);
+    forget_tries("$table|$email");
     sign_in($column, $row['id'], $row['password']);
 }
 
@@ -47,6 +43,8 @@ if ($action === 'me') {
         ] : null,
         'admin' => current_admin() !== null,
         'needsAdmin' => !has_admin(),
+        'canReset' => (bool) config()['mail'],
+        'captcha' => config()['captcha']['site_key'] ?? null,
     ]);
 }
 
@@ -56,6 +54,7 @@ if (!is_post()) {
 
 switch ($action) {
     case 'register':
+        check_captcha();
         $f = text('fname', 'First name', 1, 50);
         $l = text('lname', 'Last name', 1, 50);
         $e = email_field();
@@ -87,16 +86,48 @@ switch ($action) {
         break;
 
     case 'password':
-        $admin = ($_GET['as'] ?? '') === 'admin';
-        [$table, $column] = $admin ? ['admins', 'admin_id'] : ['customers', 'customer_id'];
-        $me = ($admin ? current_admin() : current_customer()) ?? fail(401, 'Log in again to change your password.');
+        [$table, $column] = account();
+        $me = signed_in($table, $column) ?? fail(401, 'Log in again to change your password.');
         if (!password_verify(typed('current'), $me['password'])) {
             fail(422, 'That is not your current password.', 'current');
         }
         $hash = password_hash(password_field(), PASSWORD_BCRYPT);
         q("UPDATE $table SET password = ? WHERE $column = ?", [$hash, $me[$column]]);
+        q("DELETE FROM password_resets WHERE $column = ?", [$me[$column]]);
         sign_in($column, $me[$column], $hash); // keeps this device logged in
         break;
+
+    case 'forgot':
+        config()['mail'] ?? fail(503, 'Password reset by email is not set up yet. Contact the shop for help.');
+        check_captcha();
+        $email = email_field();
+        [$table, $column] = account();
+        if (too_many_tries("forgot|$table|$email")) {
+            fail(429, 'Too many requests. Wait 15 minutes, then try again.');
+        }
+        $me = q("SELECT $column AS id FROM $table WHERE email = ?", [$email])->fetch();
+        reply_early(['ok' => true]); // the same answer, just as fast, whether or not the account exists
+        if ($me) {
+            $token = bin2hex(random_bytes(32));
+            q("DELETE FROM password_resets WHERE $column = ?", [$me['id']]); // only the newest link works
+            q("INSERT INTO password_resets ($column, token_hash, expires_at) VALUES (?, ?, ?)", [$me['id'], hash('sha256', $token), date('Y-m-d H:i:s', strtotime('+30 minutes'))]);
+            // After the # the token stays in the browser and out of server logs
+            $link = rtrim(config()['site_url'], '/') . "/HTML/reset-password.html#$token";
+            send_mail($email, 'Reset your Pearlify password', "Someone asked to reset the password of your Pearlify account.\n\nIf it was you, open this link within 30 minutes and choose a new password:\n$link\n\nIf it was not you, ignore this email. Your password has not changed.\n\nPearlify");
+        }
+        exit;
+
+    case 'reset':
+        $hash = password_hash(password_field(), PASSWORD_BCRYPT); // checked first, so a weak password does not use up the link
+        db()->beginTransaction();
+        $r = q('SELECT customer_id, admin_id FROM password_resets WHERE token_hash = ? AND expires_at > ? FOR UPDATE', [hash('sha256', typed('token')), date('Y-m-d H:i:s')])->fetch()
+            ?: fail(410, 'This link has expired or was already used. Ask for a new one.');
+        [$table, $column] = $r['admin_id'] ? ['admins', 'admin_id'] : ['customers', 'customer_id'];
+        q("UPDATE $table SET password = ? WHERE $column = ?", [$hash, $r[$column]]); // a changed password also logs out every device
+        q("DELETE FROM password_resets WHERE $column = ?", [$r[$column]]);
+        forget_tries("$table|" . q("SELECT email FROM $table WHERE $column = ?", [$r[$column]])->fetchColumn());
+        db()->commit();
+        reply(200, ['ok' => true, 'admin' => $column === 'admin_id']);
 
     case 'admin_login':
         log_in('admins', 'admin_id');

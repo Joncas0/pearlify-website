@@ -126,7 +126,7 @@ step(`order placed once even though the first reply was lost: ${order}`);
 // ---------- Admin moves it along while the customer watches ----------
 await ana.go(`order-status.html?orderId=${order}`);
 await admin.go('admin-orders.html');
-assert.match(await admin.text('.order'), /Anna Cruz[\s\S]*2 × Oreo Milk Tea[\s\S]*₱390/);
+assert.match(await admin.text('.order'), /Anna Cruz[\s\S]*2 × Oreo Milk Tea[\s\S]*Cash on delivery[\s\S]*₱390/);
 for (const [button, stage, title] of [['Start preparing', 'Preparing', 'Your drinks are being made'], ['Send out', 'Out for delivery', 'Your order is on the way'], ['Mark as delivered', 'Delivered', 'Delivered. Enjoy your milk tea']]) {
   await admin.page.locator(`[data-id="${order}"] >> text=${button}`).click();
   await admin.page.waitForFunction((s) => document.querySelector('#toast').textContent.includes(s.toLowerCase()), stage);

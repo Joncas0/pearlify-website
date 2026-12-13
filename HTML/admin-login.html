@@ -22,8 +22,10 @@
       <div class="field" id="name-field" hidden><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="100" disabled data-error="Enter your full name."></div>
       <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="100" data-error="Enter a valid email, like juan@example.com."></div>
       <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required data-error="Enter your password, at least 8 characters."></div>
+      <div data-captcha></div>
       <div data-form-error></div>
       <button class="btn btn-block" type="submit">Log in</button>
+      <p class="form-link" id="forgot-link" hidden><a href="forgot-password.html?as=admin">Forgot password?</a></p>
     </form>
     <div id="load-error"></div>
   </main>

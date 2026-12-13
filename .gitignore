@@ -21,3 +21,8 @@ PHP/config.php
 
 # The first admin login on this PC
 /LOCAL-ADMIN-LOGIN.txt
+
+# Made by docs/testing.md
+/check.sql
+/PHP/config.check.php
+/node_modules/

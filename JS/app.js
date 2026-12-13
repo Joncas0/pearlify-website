@@ -23,7 +23,7 @@ const dateTime = (iso) => new Date(iso).toLocaleString('en-PH', { month: 'short'
 const plural = (n, word) => `${n.toLocaleString('en-PH')} ${word}${n === 1 ? '' : 's'}`;
 const pearls = (on, total) => html`<span class="pearls" aria-hidden="true">${Array.from({ length: total }, (_, i) => html`<i class="pearl ${i < on && 'on'}"></i>`)}</span>`;
 const itemOptions = (item) => [item.size, `${item.sugar} sweet`, ...item.addons].join(', ');
-const PAYMENT = { cod: 'Cash on delivery', gcash: 'GCash' };
+const PAYMENT = { cod: 'Cash on delivery', gcash: 'GCash on delivery' }; // neither one is paid yet when the order comes in
 
 // ---------- API ----------
 // Errors carry .status and .field so a form can point at the right input.
@@ -79,6 +79,19 @@ function clearFormErrors(form) {
   $('[data-form-error]', form).innerHTML = '';
 }
 
+// Shows Cloudflare's "not a robot" check in every form that has a place for it. Does nothing until the shop has a key.
+async function addCaptcha(siteKey) {
+  if (!siteKey) return;
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+  document.querySelectorAll('[data-captcha]').forEach((el) => turnstile.render(el, { sitekey: siteKey, theme: 'light', size: 'flexible' }));
+}
+
 // Checks every field at once, then runs action(values). Errors land next to the field they belong to.
 function onSubmit(form, action) {
   form.noValidate = true;
@@ -95,6 +108,7 @@ function onSubmit(form, action) {
       await action(Object.fromEntries(new FormData(form)));
     } catch (err) {
       showFormError(form, err);
+      window.turnstile?.reset($('[data-captcha] > *', form)); // each captcha answer works once
     } finally {
       button.disabled = false;
       button.removeAttribute('aria-busy');

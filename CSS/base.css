@@ -118,6 +118,15 @@ button { cursor: pointer; user-select: none; -webkit-user-select: none; }
 .btn-block { width: 100%; }
 .btn-text { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--orange-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
+/* One short form on a page of its own */
+.narrow { max-width: 460px; }
+.narrow h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
+.narrow .lead { margin-block: 12px 28px; font-size: 1.0625rem; }
+.narrow .notice { margin-bottom: 16px; }
+.form-link { margin-top: 16px; text-align: center; }
+.form-link a { display: inline-block; padding: 8px; }
+[data-captcha]:not(:empty) { min-height: 65px; margin-bottom: 16px; }
+
 /* ---------- Cards and messages ---------- */
 .card { background: var(--milk); border-radius: var(--r-card); padding: 28px; }
 .card h2 { font-size: 1.25rem; margin-bottom: 20px; }

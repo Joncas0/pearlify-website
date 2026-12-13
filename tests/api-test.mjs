@@ -1,7 +1,10 @@
 // Checks prices, points, order stages and access rules through the real API.
 // It writes test data, so run it only on an empty copy of the database:
-//   node tests/api-test.mjs http://localhost:8765
+//   node tests/api-test.mjs http://localhost:8001
+// Add a port to also check "forgot password". The server's config.php must then send mail to 127.0.0.1 on that port:
+//   node tests/api-test.mjs http://localhost:8001 2525
 import assert from 'node:assert/strict';
+import net from 'node:net';
 
 const base = (process.argv[2] ?? 'http://localhost:8765') + '/PHP/';
 
@@ -193,5 +196,69 @@ const boss = { email: 'boss@example.com', password: 'brand-new-pass' };
 for (let n = 0; n < 5; n++) assert.equal((await guest('auth.php?action=admin_login', { ...boss, password: `guess-${n}` })).status, 401);
 assert.equal((await guest('auth.php?action=admin_login', boss)).status, 429);
 assert.equal((await visitor()('auth.php?action=login', { ...ana, password: 'changed-again' })).status, 200);
+
+// Forgot password: a tiny mail server receives the real email
+if (process.argv[3]) {
+  const inbox = [];
+  const mailServer = net.createServer((socket) => {
+    let message = null;
+    socket.on('error', () => {});
+    socket.write('220 test\r\n');
+    socket.on('data', (chunk) => {
+      for (const line of chunk.toString().split('\r\n')) {
+        if (message !== null) {
+          if (line === '.') { inbox.push(message); message = null; socket.write('250 ok\r\n'); } else message += line + '\n';
+        } else if (/^DATA/i.test(line)) { message = ''; socket.write('354 go\r\n'); }
+        else if (/^QUIT/i.test(line)) socket.end('221 bye\r\n');
+        else if (line) socket.write('250 ok\r\n');
+      }
+    });
+  }).listen(Number(process.argv[3]), '127.0.0.1');
+  const mail = async (count) => { for (let n = 0; n < 60 && inbox.length < count; n++) await new Promise((r) => setTimeout(r, 100)); return inbox.at(-1); };
+  const linkIn = (text) => text.replace(/=\n/g, '').match(/reset-password\.html#([a-f0-9]{64})/)[1];
+  const forgot = (email, as = '') => visitor()(`auth.php?action=forgot${as}`, { email });
+  const reset = (token, password) => visitor()('auth.php?action=reset', { token, password });
+
+  // A known and an unknown address get the same answer, and only the known one gets an email
+  const known = await forgot('ana@example.com'), unknown = await forgot('nobody@example.com');
+  assert.deepEqual(known, unknown);
+  const first = await mail(1);
+  assert.match(first, /^To:.*ana@example\.com/m);
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal(inbox.length, 1);
+
+  // Asking again replaces the first link
+  await forgot('ana@example.com');
+  const second = await mail(2);
+  assert.equal((await reset(linkIn(first), 'from-the-old-link')).status, 410);
+
+  // A weak password does not use up the link. A good one does, and logs out every device.
+  const watcher = visitor();
+  assert.equal((await watcher('auth.php?action=login', { ...ana, password: 'changed-again' })).status, 200);
+  assert.equal((await reset(linkIn(second), 'short')).field, 'password');
+  assert.equal((await reset(linkIn(second), 'reset-by-email')).status, 200);
+  assert.equal((await reset(linkIn(second), 'used-a-second-time')).status, 410);
+  assert.equal((await watcher('auth.php')).customer, null);
+  assert.equal((await visitor()('auth.php?action=login', { ...ana, password: 'changed-again' })).status, 401);
+  assert.equal((await visitor()('auth.php?action=login', { ...ana, password: 'reset-by-email' })).status, 200);
+
+  // A customer link never opens an admin account. An admin link works, and also lifts the lock from too many tries.
+  await forgot('boss@example.com');
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal(inbox.length, 2);
+  await forgot('boss@example.com', '&as=admin');
+  assert.equal((await reset(linkIn(await mail(3)), 'admin-by-email')).status, 200);
+  assert.equal((await visitor()('auth.php?action=admin_login', { email: boss.email, password: 'admin-by-email' })).status, 200);
+
+  // Guessing and flooding
+  for (const token of ['', 'a'.repeat(64), ['x'], "' OR 1=1 -- "]) assert.equal((await reset(token, 'long-enough-1')).status, 410);
+  for (let n = 0; n < 3; n++) assert.equal((await forgot('ana@example.com')).status, 200);
+  assert.equal((await forgot('ana@example.com')).status, 429);
+  assert.equal((await forgot('not-an-email')).field, 'email');
+  mailServer.close();
+  console.log('Forgot password checks passed.');
+} else {
+  assert.equal((await guest('auth.php?action=forgot', { email: 'ana@example.com' })).status, 503, 'no mail settings, no false promise');
+}
 
 console.log('All API checks passed.');

@@ -1,7 +1,7 @@
 const form = $('#sign-in');
 let setup = false;
 
-api('auth.php').then(({ admin, needsAdmin }) => {
+api('auth.php').then(async ({ admin, needsAdmin, canReset, captcha }) => {
   if (admin) return location.replace('admin-dashboard.html');
   setup = needsAdmin;
   if (setup) { // a new database has no admin yet, so the first visit creates one
@@ -14,6 +14,8 @@ api('auth.php').then(({ admin, needsAdmin }) => {
     $('[type=submit]', form).textContent = 'Create admin account';
   }
   form.hidden = false;
+  $('#forgot-link').hidden = setup || !canReset;
+  if (!setup) await addCaptcha(captcha).catch(() => {}); // without it the form still explains what is missing
 }).catch((err) => showLoadError($('#load-error'), err));
 
 onSubmit(form, async (values) => {

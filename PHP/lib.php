@@ -37,21 +37,47 @@ function reply(int $status, array $data): never
     exit;
 }
 
+/** Answers now and lets the script keep working, so slow work like sending email can not be noticed from the reply time. */
+function reply_early(array $data): void
+{
+    ignore_user_abort(true);
+    session_write_close();
+    $json = json_encode($data, JSON_THROW_ON_ERROR);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('Connection: close');
+    header('Content-Length: ' . strlen($json));
+    echo $json;
+    while (ob_get_level() > 0) {
+        ob_end_flush();
+    }
+    flush();
+}
+
 /** Stops with an error message. $field names the form field to highlight. */
 function fail(int $status, string $message, ?string $field = null): never
 {
     reply($status, ['error' => $message, 'field' => $field]);
 }
 
-function db(): PDO
+function config(): array
 {
-    static $pdo = null;
-    if ($pdo === null) {
+    static $config = null;
+    if ($config === null) {
         $file = getenv('PEARLIFY_CONFIG') ?: __DIR__ . '/config.php'; // tests point this at their own database
         if (!is_file($file)) {
             fail(503, 'PHP/config.php is missing. Copy PHP/config.sample.php and fill in your MySQL login.');
         }
-        $c = require $file;
+        $config = (require $file) + ['site_url' => '', 'mail' => null, 'captcha' => null];
+    }
+    return $config;
+}
+
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo === null) {
+        $c = config();
         $pdo = new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['name']};charset=utf8mb4", $c['user'], $c['pass'], [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -110,6 +136,13 @@ function text(string $key, string $label, int $min, int $max): string
     return $v;
 }
 
+/** A password or token as typed. It is never trimmed, since spaces can be part of a password. */
+function typed(string $key): string
+{
+    $v = body()[$key] ?? '';
+    return is_string($v) ? $v : '';
+}
+
 function email_field(): string
 {
     $v = strtolower(text('email', 'Email', 1, 100));
@@ -154,6 +187,68 @@ function signed_in(string $table, string $column): ?array
     $id = $_SESSION[$column] ?? null;
     $me = $id ? q("SELECT * FROM $table WHERE $column = ?", [$id])->fetch() : false;
     return $me && hash_equals($_SESSION["{$column}_pw"] ?? '', hash('sha256', $me['password'])) ? $me : null;
+}
+
+function try_key(string $what): string
+{
+    return hash('sha256', "$what|{$_SERVER['REMOTE_ADDR']}");
+}
+
+/** Counts this try and says whether there were more than five in 15 minutes, per account and visitor. */
+function too_many_tries(string $what): bool
+{
+    // shortcut: counted per account and address, so many addresses together can still guess. Turn on the captcha before a public launch.
+    q('DELETE FROM login_attempts WHERE tried_at < ?', [date('Y-m-d H:i:s', strtotime('-15 minutes'))]);
+    q('INSERT INTO login_attempts (login_key, tried_at) VALUES (?, ?)', [try_key($what), date('Y-m-d H:i:s')]); // counted first, so parallel tries count too
+    return q('SELECT COUNT(*) FROM login_attempts WHERE login_key = ?', [try_key($what)])->fetchColumn() > 5;
+}
+
+function forget_tries(string $what): void
+{
+    q('DELETE FROM login_attempts WHERE login_key = ?', [try_key($what)]);
+}
+
+/** Asks Cloudflare whether the visitor passed the captcha. Does nothing until PHP/config.php has the keys. */
+function check_captcha(): void
+{
+    if (!config()['captcha']) {
+        return;
+    }
+    $ask = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    curl_setopt_array($ask, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_POSTFIELDS => http_build_query([
+        'secret' => config()['captcha']['secret'], 'response' => typed('cf-turnstile-response'), 'remoteip' => $_SERVER['REMOTE_ADDR'],
+    ])]);
+    $answer = json_decode((string) curl_exec($ask), true);
+    if ($answer === null) {
+        error_log('Captcha check failed: ' . curl_error($ask));
+        fail(503, 'The robot check is not responding. Try again in a moment.');
+    }
+    if (empty($answer['success'])) {
+        fail(400, 'Finish the "not a robot" check, then try again.');
+    }
+}
+
+function send_mail(string $to, string $subject, string $text): void
+{
+    foreach (['Exception', 'PHPMailer', 'SMTP'] as $file) {
+        require_once __DIR__ . "/vendor/PHPMailer/$file.php";
+    }
+    $m = config()['mail'];
+    $mail = new PHPMailer\PHPMailer\PHPMailer(true);
+    $mail->isSMTP();
+    $mail->Host = $m['host'];
+    $mail->Port = $m['port'];
+    $mail->SMTPSecure = [465 => 'ssl', 587 => 'tls'][$m['port']] ?? '';
+    $mail->SMTPAuth = !empty($m['user']);
+    $mail->Username = $m['user'] ?? '';
+    $mail->Password = $m['pass'] ?? '';
+    $mail->Timeout = 15;
+    $mail->CharSet = 'UTF-8';
+    $mail->setFrom($m['from'], 'Pearlify');
+    $mail->addAddress($to);
+    $mail->Subject = $subject;
+    $mail->Body = $text;
+    $mail->send();
 }
 
 function current_customer(): ?array

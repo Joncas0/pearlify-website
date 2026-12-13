@@ -73,10 +73,12 @@ function showAccount(customer, orders) {
   });
 }
 
-api('auth.php').then(async ({ customer }) => {
+api('auth.php').then(async ({ customer, canReset, captcha }) => {
   if (customer) return showAccount(customer, (await api('orders.php?mine=1')).orders);
   showForm(location.hash === '#join' ? 'join' : 'login');
   guestEl.hidden = false;
+  $('#forgot-link').hidden = !canReset;
+  await addCaptcha(captcha).catch(() => {}); // without it the form still explains what is missing
 }).catch((err) => { accountEl.hidden = false; showLoadError(accountEl, err); });
 
 $('.switch').addEventListener('click', (event) => event.target.dataset.show && showForm(event.target.dataset.show));

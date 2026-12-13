@@ -32,8 +32,10 @@
           <h1>Log in</h1>
           <div class="field"><label for="login-email">Email</label><input id="login-email" name="email" type="email" autocomplete="email" required data-error="Enter the email you signed up with."></div>
           <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required data-error="Enter your password."></div>
+          <div data-captcha></div>
           <div data-form-error></div>
           <button class="btn btn-block" type="submit">Log in</button>
+          <p class="form-link" id="forgot-link" hidden><a href="forgot-password.html">Forgot password?</a></p>
         </form>
 
         <form id="join" hidden>
@@ -46,6 +48,7 @@
           <div class="field"><label for="join-email">Email</label><input id="join-email" name="email" type="email" autocomplete="email" required maxlength="100" data-error="Enter a valid email, like juan@example.com."></div>
           <div class="field"><label for="join-contact">Mobile number</label><input id="join-contact" name="contact" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="09XX XXX XXXX" required pattern="09[0-9 \-]{9,13}" data-error="Enter an 11-digit mobile number that starts with 09."></div>
           <div class="field"><label for="join-password">Password</label><input id="join-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-error="Use at least 8 characters."><p class="hint">At least 8 characters</p></div>
+          <div data-captcha></div>
           <div data-form-error></div>
           <button class="btn btn-block" type="submit">Create account</button>
         </form>
