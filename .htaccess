@@ -1,0 +1,19 @@
+# Read by Apache in XAMPP. Needs mod_rewrite and mod_headers, which XAMPP turns on by default.
+Options -Indexes
+
+# Only the website itself can be opened. Everything else in this folder stays private: the git
+# history, database files, notes, tests and personal photos.
+RewriteEngine On
+RewriteRule ^(index\.html)?$ - [L]
+RewriteRule ^PHP/(admin|auth|menu|orders|reviews)\.php$ - [L]
+RewriteRule \.(php|phtml|phar)$ - [F,NC]
+RewriteRule ^(HTML|CSS|JS|media)/ - [L]
+RewriteRule ^ - [F]
+
+# Run only our own scripts, never load the site inside another one, and keep order numbers out of links to other sites.
+# 'unsafe-inline' is for style attributes only, which set chart and pearl sizes.
+Header always set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+Header always set X-Frame-Options "DENY"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "same-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"

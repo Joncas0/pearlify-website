@@ -14,7 +14,9 @@ const CANCEL_REASONS  = ['invalid_info', 'out_of_stock', 'delivery_area', 'payme
 
 ini_set('display_errors', '0');
 date_default_timezone_set('Asia/Manila');
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+header_remove('X-Powered-By');
+ini_set('session.use_strict_mode', '1'); // ignore session ids this server did not make
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
 session_name('pearlify');
 session_start();
 
@@ -137,16 +139,30 @@ function password_field(): string
     return $v;
 }
 
+/** Logs a customer or admin in. $column is 'customer_id' or 'admin_id', both in the session and in the table. */
+function sign_in(string $column, int $id, string $password_hash): void
+{
+    session_regenerate_id(true);
+    $_SESSION[$column] = $id;
+    $_SESSION["{$column}_pw"] = hash('sha256', $password_hash);
+}
+
+/** The logged-in row, or null. A changed password no longer matches, which logs out every other device. */
+function signed_in(string $table, string $column): ?array
+{
+    $id = $_SESSION[$column] ?? null;
+    $me = $id ? q("SELECT * FROM $table WHERE $column = ?", [$id])->fetch() : false;
+    return $me && hash_equals($_SESSION["{$column}_pw"] ?? '', hash('sha256', $me['password'])) ? $me : null;
+}
+
 function current_customer(): ?array
 {
-    $id = $_SESSION['customer_id'] ?? null;
-    return $id ? (q('SELECT * FROM customers WHERE customer_id = ?', [$id])->fetch() ?: null) : null;
+    return signed_in('customers', 'customer_id');
 }
 
 function current_admin(): ?array
 {
-    $id = $_SESSION['admin_id'] ?? null;
-    return $id ? (q('SELECT admin_id, full_name, email FROM admins WHERE admin_id = ?', [$id])->fetch() ?: null) : null;
+    return signed_in('admins', 'admin_id');
 }
 
 function require_admin(): array

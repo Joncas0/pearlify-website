@@ -159,4 +159,26 @@ assert.equal((await customer('auth.php?action=password&as=admin', { current: 'br
 
 // The first order can still go all the way
 await deliver(first.id);
+
+// Changing a password logs out every other device
+const phone = visitor(), laptop = visitor();
+const ana = { email: 'ana@example.com', password: 'brand-new-pass' };
+for (const device of [phone, laptop]) assert.equal((await device('auth.php?action=login', ana)).status, 200);
+assert.equal((await laptop('auth.php?action=password', { current: ana.password, password: 'changed-again' })).status, 200);
+assert.equal((await laptop('auth.php')).customer.fname, 'Anna');
+assert.equal((await phone('auth.php')).customer, null);
+
+// The server only uses session ids it made itself
+const planted = await fetch(base + 'auth.php', { headers: { cookie: 'pearlify=chosenbyanattacker123456' } });
+assert.match(planted.headers.get('set-cookie') ?? '', /^pearlify=(?!chosen)/);
+
+// A login never sends back the stored password
+assert.ok(!JSON.stringify([await admin('auth.php'), await laptop('auth.php')]).includes('$2y$'));
+
+// Guessing passwords stops after five tries, even when the sixth is right. Other accounts are not affected.
+const boss = { email: 'boss@example.com', password: 'brand-new-pass' };
+for (let n = 0; n < 5; n++) assert.equal((await guest('auth.php?action=admin_login', { ...boss, password: `guess-${n}` })).status, 401);
+assert.equal((await guest('auth.php?action=admin_login', boss)).status, 429);
+assert.equal((await visitor()('auth.php?action=login', { ...ana, password: 'changed-again' })).status, 200);
+
 console.log('All API checks passed.');

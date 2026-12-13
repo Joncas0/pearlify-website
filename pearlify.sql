@@ -90,6 +90,14 @@ CREATE TABLE IF NOT EXISTS reviews (
   CONSTRAINT fk_review_order FOREIGN KEY (corder_id) REFERENCES customer_orders (corders_id) ON DELETE CASCADE
 );
 
+-- Recent login tries, used to stop password guessing. Rows older than 15 minutes are removed.
+CREATE TABLE IF NOT EXISTS login_attempts (
+  attempt_id INT AUTO_INCREMENT PRIMARY KEY,
+  login_key  CHAR(64) NOT NULL,
+  tried_at   DATETIME NOT NULL,
+  KEY login_key_idx (login_key)
+);
+
 -- INSERT IGNORE: importing again never overwrites prices changed in the admin.
 INSERT IGNORE INTO menu (menu_id, slug, menu_name, category, base_price, image) VALUES
 (1,  'pearly-milk-tea',            'Pearly Milk Tea',                'classic', 110, 'media/drinks/pearly.webp'),

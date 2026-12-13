@@ -50,7 +50,7 @@ function showState(el, title, text, action) {
 }
 
 function showLoadError(el, err) {
-  showState(el, 'This did not load', err.message, html`<button class="btn" type="button" onclick="location.reload()">Try again</button>`);
+  showState(el, 'This did not load', err.message, html`<a class="btn" href="">Try again</a>`);
 }
 
 // ---------- Forms ----------

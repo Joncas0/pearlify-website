@@ -143,10 +143,15 @@ switch ($action) {
 
     case 'POST admin_remove':
         $id = (int) (body()['id'] ?? 0);
-        if ($id === $me['admin_id']) { // also means one admin is always left
+        if ($id === $me['admin_id']) {
             fail(409, 'You cannot remove your own account.');
         }
+        db()->beginTransaction(); // two admins removing each other at once must not leave the shop with none
+        if (!in_array($me['admin_id'], q('SELECT admin_id FROM admins FOR UPDATE')->fetchAll(PDO::FETCH_COLUMN), true)) {
+            fail(401, 'Log in as an admin to continue.');
+        }
         q('DELETE FROM admins WHERE admin_id = ?', [$id]);
+        db()->commit();
         reply(200, ['ok' => true]);
 
     default:
