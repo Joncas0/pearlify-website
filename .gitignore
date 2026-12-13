@@ -13,10 +13,5 @@ PHP/config.php
 /*.mp4
 /LAB 6 PROBLEM *.py
 
-# Old copies of files that live in HTML/, CSS/ and JS/
-/admin-*.html
-/admin-*.css
-/admin-*.js
-
 # Photos added through the admin belong to the local database
 /media/uploads/
