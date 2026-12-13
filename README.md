@@ -60,4 +60,16 @@ Double-clicking an HTML file does not work. The pages need the PHP server.
 
 ## Credits
 
+Home page photos, free to use under the [Unsplash](https://unsplash.com/license) and [Pexels](https://www.pexels.com/license/) licenses:
+
+| File in `media/home/` | Photo |
+|---|---|
+| `hero`, `hero-tall` | [Najib Chari](https://unsplash.com/photos/AL3uWJvhfWE), backdrop recolored and widened |
+| `foam` | [Najib Chari](https://unsplash.com/photos/yS2s4DRtRLM), backdrop recolored and widened |
+| `pearls` | [Amar Preciado](https://www.pexels.com/photo/drink-in-a-glass-8911656/), red seat recolored |
+| `classic` | [Jamie Trinh](https://unsplash.com/photos/3aW7M1tca1Y) |
+| `premium` | [Inc inductgroup](https://unsplash.com/photos/O8hI57L4C_w) |
+| `oreo` | [Pranav Kumar Jain](https://unsplash.com/photos/NyHDsR7zEgY) |
+| `fruity` | [Sam Hojati](https://unsplash.com/photos/lw8GflbJwLc) |
+
 Fonts: Lilita One and Onest (SIL Open Font License). Icons: Lucide (ISC License). Email: PHPMailer (LGPL 2.1).

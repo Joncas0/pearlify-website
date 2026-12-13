@@ -199,6 +199,17 @@ await guest.go('index.html');
 assert.equal(await guest.text('#best b'), 'Oreo Milk Tea');
 step('today, 7 days and 30 days add up, and Home shows the real best seller');
 
+// ---------- Home ----------
+const { drinks } = await guest.page.evaluate(() => loadMenu());
+const shown = drinks.find((d) => d.id === 'brown-sugar-milk-tea');
+assert.equal(await guest.text('#hero-drink'), `${shown.name} ₱${shown.price}`);
+assert.match(await guest.text('.series-strip a[href$="#fruity"]'), /Fruity\s+4 drinks from ₱115/);
+await guest.page.click('.series-strip a[href$="#fruity"]');
+await guest.page.waitForURL('**/menu.html#fruity');
+await guest.page.locator('.series:visible .shelf-item').first().waitFor();
+assert.deepEqual(await guest.page.locator('.series:visible h2').allInnerTexts(), ['Fruity series']);
+step('Home takes names and prices from the menu, and a series photo opens that series');
+
 // ---------- Lost sessions ----------
 await admin.context.clearCookies();
 await admin.page.selectOption('#period', 'today');

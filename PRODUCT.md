@@ -26,10 +26,10 @@ Runs on XAMPP (PHP) with MySQL on a Windows laptop, and is presented in class. I
 ## Brand Commitments
 - Name: Pearlify. Logo `media/logo.png`. Orange #FF783E, cream #FFEACF, brown sugar #6F2C00.
 - Lilita One for display, Onest for everything else.
-- The user chose to refine the existing look, not replace it.
+- Most pages refine the original look. The home page has its own direction since 2026-12-13: real photos in brown sugar light, dark brown into orange, and no cutouts or pasted logos.
 
 ## Evidence on Hand
-Drink photos, store photo and story photo in `media/`. Original design PDFs in `Pearilify/`. No real reviews, sales figures or awards: never invent any.
+Drink photos, store photo and story photo in `media/`. Licensed stock photos for the home page in `media/home/`, credited in README.md: they show the kind of drink, not the shop's own cups. Original design PDFs in `Pearilify/`. No real reviews, sales figures or awards: never invent any.
 
 ## Product Principles
 1. The drink photos carry the color; the interface around them stays quiet.

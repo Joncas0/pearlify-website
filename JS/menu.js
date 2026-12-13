@@ -23,4 +23,6 @@ loadMenu().then(({ drinks }) => {
     menuEl.querySelectorAll('.series').forEach((s) => { s.hidden = chosen !== 'all' && s.dataset.series !== chosen; });
     if (scrollY > menuEl.offsetTop) menuEl.scrollIntoView();
   });
+  // Home links straight to one series, like menu.html#fruity
+  filter.querySelector(`[data-series="${CSS.escape(location.hash.slice(1))}"]`)?.click();
 }).catch((err) => showLoadError(menuEl, err));
