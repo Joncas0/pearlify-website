@@ -32,7 +32,7 @@ td { font-variant-numeric: tabular-nums; }
 .card h2, .panel-title { font-size: 1.0625rem; font-weight: 600; margin-bottom: 16px; }
 .btn { min-height: 44px; padding: 8px 18px; border-radius: 10px; font-weight: 600; }
 .btn-quiet { border: 1.5px solid #A0918A; color: var(--ink); }
-.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger { --ring: #fff; background: var(--danger); color: #fff; }
 .choice input:checked + .choice-face { background: #FCE8DC; }
 .empty { padding: 40px 16px; text-align: center; color: var(--ink-2); }
 
@@ -142,8 +142,14 @@ tr.off img { opacity: 0.5; }
 .reviews .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 
 /* ---------- Dialogs and messages ---------- */
-dialog { width: min(480px, 100% - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 28px; border: 0; border-radius: 16px; color: var(--ink); background: #fff; box-shadow: 0 24px 64px rgb(35 24 21 / 0.28); overscroll-behavior: contain; }
-dialog::backdrop { background: rgb(35 24 21 / 0.5); }
+dialog { width: min(480px, 100% - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 28px; border: 0; border-radius: 16px; color: var(--ink); background: #fff; box-shadow: 0 24px 64px rgb(35 24 21 / 0.28); overscroll-behavior: contain; opacity: 0; transform: scale(0.97); transition: opacity 140ms ease, transform 200ms var(--ease), display 200ms allow-discrete, overlay 200ms allow-discrete; }
+dialog::backdrop { background: rgb(35 24 21 / 0.5); opacity: 0; transition: opacity 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete; }
+dialog[open] { opacity: 1; transform: none; }
+dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  dialog[open] { opacity: 0; transform: scale(0.97); }
+  dialog[open]::backdrop { opacity: 0; }
+}
 dialog h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 20px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
 dialog .notice { margin-top: 8px; }

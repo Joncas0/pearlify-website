@@ -90,12 +90,14 @@ function onSubmit(form, action) {
     if (wrong.length) return wrong[0].focus();
     const button = event.submitter ?? $('[type=submit]', form);
     button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
     try {
       await action(Object.fromEntries(new FormData(form)));
     } catch (err) {
       showFormError(form, err);
     } finally {
       button.disabled = false;
+      button.removeAttribute('aria-busy');
     }
   });
 }

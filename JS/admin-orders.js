@@ -67,9 +67,11 @@ async function load() {
   const next = (await admin(`orders&open=1&period=${period.value}`)).orders;
   const latest = JSON.stringify(next);
   if (latest === shown) return; // nothing changed, so leave open timelines alone
+  const fresh = shown && next.filter((o) => o.status === 'order_received' && !orders.some((old) => old.id === o.id)).length;
   shown = latest;
   orders = next;
   render();
+  if (fresh) notify(plural(fresh, 'new order'));
 }
 
 const loadOrExplain = () => load().catch((err) => showLoadError(listEl, err));

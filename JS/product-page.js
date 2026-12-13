@@ -46,6 +46,7 @@ loadMenu().then((menu) => {
         </fieldset>
 
         <div class="buy">
+          <p class="buy-status" id="status" role="status"></p>
           <div class="stepper">
             <button type="button" data-step="-1" aria-label="One less">${icon('minus')}</button>
             <output aria-label="Quantity">1</output>
@@ -53,7 +54,6 @@ loadMenu().then((menu) => {
           </div>
           <button class="btn" type="submit"><span>Add to cart</span><span id="price" class="num"></span></button>
         </div>
-        <p class="buy-status" id="status" role="status"></p>
       </form>
     </div>`;
 

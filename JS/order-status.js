@@ -97,8 +97,12 @@ async function load() {
   const { order } = await api(`orders.php?code=${encodeURIComponent(orderId)}`);
   const latest = JSON.stringify(order);
   if (latest === shown) return; // nothing new, so a half-written review is left alone
+  const before = $('.tracker .now')?.offsetTop;
   shown = latest;
   render(order);
+  const now = $('.tracker .now');
+  if (before === undefined || !now || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('.pearl', now).animate([{ transform: `translateY(${before - now.offsetTop}px)` }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' });
 }
 
 if (!orderId) {

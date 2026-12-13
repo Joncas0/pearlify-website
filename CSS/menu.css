@@ -1,5 +1,6 @@
 .series-filter { position: sticky; top: var(--header); z-index: 5; display: flex; gap: 8px; margin-inline: -24px; padding: 12px 24px; background: var(--cream); overflow-x: auto; scrollbar-width: none; }
-.series-filter button { flex: none; min-height: 44px; padding: 8px 20px; border: 1.5px solid #B08A6E; border-radius: 22px; background: var(--milk); font-weight: 600; transition: background-color 140ms ease; }
+.series-filter button { flex: none; min-height: 44px; padding: 8px 20px; border: 1.5px solid #B08A6E; border-radius: 22px; background: var(--milk); font-weight: 600; transition: background-color 140ms ease, transform 140ms var(--ease); }
+.series-filter button:active { transform: scale(0.97); }
 .series-filter button[aria-pressed="true"] { background: var(--brown); border-color: var(--brown); color: var(--cream); }
 
 .series { padding-top: 48px; }

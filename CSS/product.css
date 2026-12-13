@@ -15,9 +15,10 @@
 .choices.five { grid-template-columns: repeat(5, 1fr); }
 .choices.five .choice-face { align-items: center; padding-inline: 4px; gap: 6px; text-align: center; }
 
-.buy { position: sticky; bottom: 0; display: flex; align-items: center; gap: 16px; margin-inline: -16px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--cream); border-top: 1px solid var(--line); }
+.buy { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-inline: -16px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--cream); border-top: 1px solid var(--line); }
 .buy .btn { flex: 1; justify-content: space-between; min-height: 52px; border-radius: 26px; }
-.buy-status { min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.buy-status { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.buy-status:empty { display: none; }
 
 @media (max-width: 820px) {
   .product-layout { grid-template-columns: 1fr; gap: 28px; }
